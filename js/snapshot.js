@@ -1,10 +1,10 @@
 // Embedded fallback snapshot, used only if every live query fails.
 window.DS_SNAPSHOT = {
  "source": "snapshot",
- "fetchedAt": "2026-12-28T03:45:02.038Z",
+ "fetchedAt": "2026-12-28T04:59:09.746Z",
  "block": {
-  "height": 24397923,
-  "time": "2026-12-28T03:44:54.344281958Z"
+  "height": 24398700,
+  "time": "2026-12-28T04:58:58.341392588Z"
  },
  "lcd": "https://terra-rest.publicnode.com",
  "lunaUsd": 0.027298708951019914,
@@ -12,14 +12,14 @@ window.DS_SNAPSHOT = {
  "ampRate": 2.554347470884875,
  "external": {
   "values": {
-   "wrapped-bitcoin": 48522,
-   "pax-gold": 3571.74,
-   "terra-luna-2": 0.02691007
+   "wrapped-bitcoin": 48357,
+   "pax-gold": 3589.71,
+   "terra-luna-2": 0.02685344
   },
   "source": "CoinGecko",
-  "updated": "2026-12-28T03:44:53.000Z"
+  "updated": "2026-12-28T04:58:50.000Z"
  },
- "refPrice": 0.00019013070473838426,
+ "refPrice": 0.00019069803237373368,
  "pools": [
   {
    "key": "USDC",
@@ -27,34 +27,42 @@ window.DS_SNAPSHOT = {
    "quote": "USDC",
    "address": "terra1pxcldpxzftuzwgj8pa98dh5qfavx5anfekp6ykezpknrgcs927uq0jjpfe",
    "quoteDecimals": 6,
-   "deepstate": 6475165.563941,
-   "quoteAmount": 1294.160069,
-   "priceScale": 5257.740780685157,
+   "deepstate": 6437460.835194,
+   "quoteAmount": 1286.421415,
+   "priceScale": 5242.352136428973,
    "midFee": 0.0026,
    "outFee": 0.0045,
    "pairType": "concentrated",
-   "priceInQuote": 0.00019019575930285517,
+   "priceInQuote": 0.00019075406877974206,
    "quoteUsd": 1,
-   "priceUsd": 0.00019019575930285517,
-   "tvlUsd": 2525.709100045459,
+   "priceUsd": 0.00019075406877974206,
+   "tvlUsd": 2514.393261923492,
+   "pclParams": {
+    "priceScale": 5242.352136428973,
+    "midFee": 0.0026,
+    "outFee": 0.0045,
+    "amp": 10,
+    "gamma": 0.000145,
+    "feeGamma": 0.00023
+   },
    "slippage": [
     {
      "usd": 100,
-     "buyPct": 10.850816265628305,
-     "sellPct": 2.6628839999045306
+     "buyPct": 10.60081610194028,
+     "sellPct": 2.920706999833833
     },
     {
      "usd": 1000,
-     "buyPct": 46.222644247411125,
-     "sellPct": 41.932936399998276
+     "buyPct": 46.19685602391973,
+     "sellPct": 42.18507539998928
     },
     {
      "usd": 10000,
-     "buyPct": 89.12533464032072,
-     "sellPct": 88.50981143999988
+     "buyPct": 89.14953007813449,
+     "sellPct": 88.57486044999985
     }
    ],
-   "tradedUsd": 0.00019553135695052606
+   "tradedUsd": 0.00019544359791287248
   },
   {
    "key": "LUNA",
@@ -72,6 +80,14 @@ window.DS_SNAPSHOT = {
    "quoteUsd": 0.027298708951019914,
    "priceUsd": 0.0001879910046275245,
    "tvlUsd": 103.17057465049197,
+   "pclParams": {
+    "priceScale": 145.2128467801326,
+    "midFee": 0.0026,
+    "outFee": 0.0045,
+    "amp": 10,
+    "gamma": 0.000145,
+    "feeGamma": 0.00023
+   },
    "slippage": [
     {
      "usd": 100,
@@ -97,34 +113,42 @@ window.DS_SNAPSHOT = {
    "quote": "ampLUNA",
    "address": "terra1r4ytccxwg70607wtujh75c5gz6wmx9lq8wf8xvcwczvutvdu83dqwtqkxt",
    "quoteDecimals": 6,
-   "deepstate": 19962.528592,
-   "quoteAmount": 55.31876,
-   "priceScale": 353.09594491162426,
+   "deepstate": 52621.843818,
+   "quoteAmount": 150.778058,
+   "priceScale": 353.0179131078018,
    "midFee": 0.0026,
    "outFee": 0.0045,
    "pairType": "concentrated",
-   "priceInQuote": 0.0028320914312688814,
+   "priceInQuote": 0.0028327174425696296,
    "quoteUsd": 0.06973038816746002,
-   "priceUsd": 0.00019748283482811654,
-   "tvlUsd": 7.79965534442805,
+   "priceUsd": 0.00019752648683911493,
+   "tvlUsd": 20.90802045184194,
+   "pclParams": {
+    "priceScale": 353.0179131078018,
+    "midFee": 0.0026,
+    "outFee": 0.0045,
+    "amp": 10,
+    "gamma": 0.000145,
+    "feeGamma": 0.00023
+   },
    "slippage": [
     {
      "usd": 100,
-     "buyPct": 96.21811795707646,
-     "sellPct": 96.3024769251448
+     "buyPct": 90.6220307450671,
+     "sellPct": 90.50402132440104
     },
     {
      "usd": 1000,
-     "buyPct": 99.60898611218882,
-     "sellPct": 99.6174336180025
+     "buyPct": 98.97566043105654,
+     "sellPct": 98.96375504750837
     },
     {
      "usd": 10000,
-     "buyPct": 99.9607684710539,
-     "sellPct": 99.96161323373907
+     "buyPct": 99.89662652770468,
+     "sellPct": 99.89543586545658
     }
    ],
-   "tradedUsd": 0.00019606429371822848
+   "tradedUsd": 0.00019721551428841284
   },
   {
    "key": "PAXG",
@@ -132,34 +156,42 @@ window.DS_SNAPSHOT = {
    "quote": "PAXG",
    "address": "terra1guguht7azrmxluz2fv2jwqjsyhkau8um85gj5svdw6rvrcq2l9rswagzmt",
    "quoteDecimals": 18,
-   "deepstate": 1027.516956,
-   "quoteAmount": 0.000050886450018742,
+   "deepstate": 6069.368803,
+   "quoteAmount": 0.000319223228242298,
    "priceScale": 19012104.390193705,
    "midFee": 0.0026,
    "outFee": 0.0045,
    "pairType": "concentrated",
    "priceInQuote": 5.2598070128196446e-8,
-   "quoteUsd": 3571.74,
-   "priceUsd": 0.00018786663099968435,
-   "tvlUsd": 0.37478931780871244,
+   "quoteUsd": 3589.71,
+   "priceUsd": 0.00018881181831988805,
+   "tvlUsd": 2.2918873744020924,
+   "pclParams": {
+    "priceScale": 19012104.390193705,
+    "midFee": 0.0026,
+    "outFee": 0.0045,
+    "amp": 10,
+    "gamma": 0.000145,
+    "feeGamma": 0.00023
+   },
    "slippage": [
     {
      "usd": 100,
-     "buyPct": 99.8081605943095,
-     "sellPct": 99.81939276291713
+     "buyPct": 98.87169106248633,
+     "sellPct": 98.87174057735979
     },
     {
      "usd": 1000,
-     "buyPct": 99.9807863079883,
-     "sellPct": 99.98190952858879
+     "buyPct": 99.88604029836135,
+     "sellPct": 99.88604525046398
     },
     {
      "usd": 10000,
-     "buyPct": 99.99807835115183,
-     "sellPct": 99.99819067321592
+     "buyPct": 99.98859299898524,
+     "sellPct": 99.98859349419725
     }
    ],
-   "tradedUsd": 0.0001796666064060484
+   "tradedUsd": 0.00018832051824313099
   },
   {
    "key": "WBTC",
@@ -167,37 +199,45 @@ window.DS_SNAPSHOT = {
    "quote": "WBTC",
    "address": "terra1c5rnqsrw9wcyfh56jf847xwrmnr4qvnhmttcl7cd9lj7uls459csn92apr",
    "quoteDecimals": 8,
-   "deepstate": 14.920344,
-   "quoteAmount": 8e-8,
+   "deepstate": 17.850446,
+   "quoteAmount": 7e-8,
    "priceScale": 265862049.1536757,
    "midFee": 0.0026,
    "outFee": 0.0045,
    "pairType": "concentrated",
    "priceInQuote": 3.761349177828581e-9,
-   "quoteUsd": 48522,
-   "priceUsd": 0.00018250818480659842,
-   "tvlUsd": 0.006604844900130022,
+   "quoteUsd": 48357,
+   "priceUsd": 0.00018188756219225668,
+   "tvlUsd": 0.00663176410698452,
+   "pclParams": {
+    "priceScale": 265862049.1536757,
+    "midFee": 0.0026,
+    "outFee": 0.0045,
+    "amp": 10,
+    "gamma": 0.000145,
+    "feeGamma": 0.00023
+   },
    "slippage": [
     {
      "usd": 100,
-     "buyPct": 99.99728925066282,
+     "buyPct": 99.99676791782333,
      "sellPct": null
     },
     {
      "usd": 1000,
-     "buyPct": 99.99972891740093,
+     "buyPct": 99.99967678412824,
      "sellPct": null
     },
     {
      "usd": 10000,
-     "buyPct": 99.99997289169403,
+     "buyPct": 99.99996767836686,
      "sellPct": null
     }
    ],
-   "tradedUsd": 0.00025713284902125795
+   "tradedUsd": 0.0001853980199437533
   }
  ],
- "totalTvl": 2637.060724203088,
+ "totalTvl": 2640.770376164335,
  "internalHeadline": {
   "low": {
    "key": "LUNA",
@@ -225,6 +265,14 @@ window.DS_SNAPSHOT = {
      "denom": "uluna"
     }
    },
+   "pclParams": {
+    "priceScale": 145.2128467801326,
+    "midFee": 0.0026,
+    "outFee": 0.0045,
+    "amp": 10,
+    "gamma": 0.000145,
+    "feeGamma": 0.00023
+   },
    "slippage": [
     {
      "usd": 100,
@@ -250,16 +298,16 @@ window.DS_SNAPSHOT = {
    "quote": "ampLUNA",
    "address": "terra1r4ytccxwg70607wtujh75c5gz6wmx9lq8wf8xvcwczvutvdu83dqwtqkxt",
    "quoteDecimals": 6,
-   "deepstate": 19962.528592,
-   "quoteAmount": 55.31876,
-   "priceScale": 353.09594491162426,
+   "deepstate": 52621.843818,
+   "quoteAmount": 150.778058,
+   "priceScale": 353.0179131078018,
    "midFee": 0.0026,
    "outFee": 0.0045,
    "pairType": "concentrated",
-   "priceInQuote": 0.0028320914312688814,
+   "priceInQuote": 0.0028327174425696296,
    "quoteUsd": 0.06973038816746002,
-   "priceUsd": 0.00019748283482811654,
-   "tvlUsd": 7.79965534442805,
+   "priceUsd": 0.00019752648683911493,
+   "tvlUsd": 20.90802045184194,
    "deepstateInfo": {
     "token": {
      "contract_addr": "terra13lc4xzfmzfgds5zux5pp3zuqf665akrdzwlumnjykrt850n96lvsz5y0wg"
@@ -270,26 +318,34 @@ window.DS_SNAPSHOT = {
      "contract_addr": "terra1ecgazyd0waaj3g7l9cmy5gulhxkps2gmxu9ghducvuypjq68mq2s5lvsct"
     }
    },
+   "pclParams": {
+    "priceScale": 353.0179131078018,
+    "midFee": 0.0026,
+    "outFee": 0.0045,
+    "amp": 10,
+    "gamma": 0.000145,
+    "feeGamma": 0.00023
+   },
    "slippage": [
     {
      "usd": 100,
-     "buyPct": 96.21811795707646,
-     "sellPct": 96.3024769251448
+     "buyPct": 90.6220307450671,
+     "sellPct": 90.50402132440104
     },
     {
      "usd": 1000,
-     "buyPct": 99.60898611218882,
-     "sellPct": 99.6174336180025
+     "buyPct": 98.97566043105654,
+     "sellPct": 98.96375504750837
     },
     {
      "usd": 10000,
-     "buyPct": 99.9607684710539,
-     "sellPct": 99.96161323373907
+     "buyPct": 99.89662652770468,
+     "sellPct": 99.89543586545658
     }
    ],
-   "tradedUsd": 0.00019606429371822848
+   "tradedUsd": 0.00019721551428841284
   },
-  "pct": 5.049087438730715
+  "pct": 5.072307704554024
  },
  "internalAllSpread": {
   "low": {
@@ -298,16 +354,16 @@ window.DS_SNAPSHOT = {
    "quote": "WBTC",
    "address": "terra1c5rnqsrw9wcyfh56jf847xwrmnr4qvnhmttcl7cd9lj7uls459csn92apr",
    "quoteDecimals": 8,
-   "deepstate": 14.920344,
-   "quoteAmount": 8e-8,
+   "deepstate": 17.850446,
+   "quoteAmount": 7e-8,
    "priceScale": 265862049.1536757,
    "midFee": 0.0026,
    "outFee": 0.0045,
    "pairType": "concentrated",
    "priceInQuote": 3.761349177828581e-9,
-   "quoteUsd": 48522,
-   "priceUsd": 0.00018250818480659842,
-   "tvlUsd": 0.006604844900130022,
+   "quoteUsd": 48357,
+   "priceUsd": 0.00018188756219225668,
+   "tvlUsd": 0.00663176410698452,
    "deepstateInfo": {
     "token": {
      "contract_addr": "terra13lc4xzfmzfgds5zux5pp3zuqf665akrdzwlumnjykrt850n96lvsz5y0wg"
@@ -318,24 +374,32 @@ window.DS_SNAPSHOT = {
      "denom": "ibc/88386AC48152D48B34B082648DF836F975506F0B57DBBFC10A54213B1BF484CB"
     }
    },
+   "pclParams": {
+    "priceScale": 265862049.1536757,
+    "midFee": 0.0026,
+    "outFee": 0.0045,
+    "amp": 10,
+    "gamma": 0.000145,
+    "feeGamma": 0.00023
+   },
    "slippage": [
     {
      "usd": 100,
-     "buyPct": 99.99728925066282,
+     "buyPct": 99.99676791782333,
      "sellPct": null
     },
     {
      "usd": 1000,
-     "buyPct": 99.99972891740093,
+     "buyPct": 99.99967678412824,
      "sellPct": null
     },
     {
      "usd": 10000,
-     "buyPct": 99.99997289169403,
+     "buyPct": 99.99996767836686,
      "sellPct": null
     }
    ],
-   "tradedUsd": 0.00025713284902125795
+   "tradedUsd": 0.0001853980199437533
   },
   "high": {
    "key": "ampLUNA",
@@ -343,16 +407,16 @@ window.DS_SNAPSHOT = {
    "quote": "ampLUNA",
    "address": "terra1r4ytccxwg70607wtujh75c5gz6wmx9lq8wf8xvcwczvutvdu83dqwtqkxt",
    "quoteDecimals": 6,
-   "deepstate": 19962.528592,
-   "quoteAmount": 55.31876,
-   "priceScale": 353.09594491162426,
+   "deepstate": 52621.843818,
+   "quoteAmount": 150.778058,
+   "priceScale": 353.0179131078018,
    "midFee": 0.0026,
    "outFee": 0.0045,
    "pairType": "concentrated",
-   "priceInQuote": 0.0028320914312688814,
+   "priceInQuote": 0.0028327174425696296,
    "quoteUsd": 0.06973038816746002,
-   "priceUsd": 0.00019748283482811654,
-   "tvlUsd": 7.79965534442805,
+   "priceUsd": 0.00019752648683911493,
+   "tvlUsd": 20.90802045184194,
    "deepstateInfo": {
     "token": {
      "contract_addr": "terra13lc4xzfmzfgds5zux5pp3zuqf665akrdzwlumnjykrt850n96lvsz5y0wg"
@@ -363,30 +427,38 @@ window.DS_SNAPSHOT = {
      "contract_addr": "terra1ecgazyd0waaj3g7l9cmy5gulhxkps2gmxu9ghducvuypjq68mq2s5lvsct"
     }
    },
+   "pclParams": {
+    "priceScale": 353.0179131078018,
+    "midFee": 0.0026,
+    "outFee": 0.0045,
+    "amp": 10,
+    "gamma": 0.000145,
+    "feeGamma": 0.00023
+   },
    "slippage": [
     {
      "usd": 100,
-     "buyPct": 96.21811795707646,
-     "sellPct": 96.3024769251448
+     "buyPct": 90.6220307450671,
+     "sellPct": 90.50402132440104
     },
     {
      "usd": 1000,
-     "buyPct": 99.60898611218882,
-     "sellPct": 99.6174336180025
+     "buyPct": 98.97566043105654,
+     "sellPct": 98.96375504750837
     },
     {
      "usd": 10000,
-     "buyPct": 99.9607684710539,
-     "sellPct": 99.96161323373907
+     "buyPct": 99.89662652770468,
+     "sellPct": 99.89543586545658
     }
    ],
-   "tradedUsd": 0.00019606429371822848
+   "tradedUsd": 0.00019721551428841284
   },
-  "pct": 8.20491970668964
+  "pct": 8.59812757857943
  },
  "supply": 79975697.12736,
  "maxSupply": 80000000,
- "marketCapUsd": 15205.835656768531,
+ "marketCapUsd": 15251.208079905216,
  "validator": {
   "rank": 84,
   "bondedCount": 100,
@@ -400,13 +472,13 @@ window.DS_SNAPSHOT = {
   "tombstoned": false,
   "signedWindow": 10000,
   "uptimePct": 99.96000000000001,
-  "bondedPoolLuna": 284101013.08117,
+  "bondedPoolLuna": 284102435.627589,
   "inflation": 0.07,
   "delegators": 40,
-  "sharePct": 0.16950534759987373,
-  "bondedRatio": 0.21853454841294392,
-  "aprGrossEst": 0.3203154856216495,
-  "aprNetEst": 0.30429971134056705
+  "sharePct": 0.16950449885943722,
+  "bondedRatio": 0.21853275835067915,
+  "aprGrossEst": 0.3203181094143841,
+  "aprNetEst": 0.30430220394366486
  },
  "liquidity": {
   "reference": "DEEPSTATE/USDC.inj",
@@ -416,7 +488,7 @@ window.DS_SNAPSHOT = {
     "label": "DEEPSTATE/USDC.inj",
     "quote": "USDC",
     "address": "terra1pxcldpxzftuzwgj8pa98dh5qfavx5anfekp6ykezpknrgcs927uq0jjpfe",
-    "currentTvl": 2525.709100045459,
+    "currentTvl": 2514.393261923492,
     "dust": false,
     "status": "reference"
    },
@@ -427,434 +499,446 @@ window.DS_SNAPSHOT = {
     "address": "terra10d6n08rxjyv4tjw37set48czzj766zkrc3lpl5gd9qhqv7pdc7zs8lq77c",
     "currentTvl": 103.17057465049197,
     "dust": false,
-    "status": "unreachable",
-    "bestNowNetUsd": -0.0006117036088651034,
-    "requiredTvl": null,
-    "shortfall": null,
-    "progress": 0
+    "status": "needed",
+    "bestNowNetUsd": -0.0005260752165874877,
+    "requiredTvl": 939.8317534939763,
+    "shortfall": 836.6611788434843,
+    "progress": 0.1097755787319791,
+    "direction": "Buy DEEPSTATE in DEEPSTATE/LUNA, sell in DEEPSTATE/USDC.inj"
    },
    {
     "key": "ampLUNA",
     "label": "DEEPSTATE/ampLUNA",
     "quote": "ampLUNA",
     "address": "terra1r4ytccxwg70607wtujh75c5gz6wmx9lq8wf8xvcwczvutvdu83dqwtqkxt",
-    "currentTvl": 7.79965534442805,
-    "dust": true,
-    "status": "unreachable",
-    "bestNowNetUsd": -0.00040952574162338607,
-    "requiredTvl": null,
-    "shortfall": null,
-    "progress": 0
+    "currentTvl": 20.90802045184194,
+    "dust": false,
+    "status": "needed",
+    "bestNowNetUsd": -0.0002702423207622836,
+    "requiredTvl": 72.0334654386452,
+    "shortfall": 51.12544498680326,
+    "progress": 0.2902542634110868,
+    "direction": "Buy DEEPSTATE in DEEPSTATE/USDC.inj, sell in DEEPSTATE/ampLUNA"
    },
    {
     "key": "PAXG",
     "label": "DEEPSTATE/PAXG",
     "quote": "PAXG",
     "address": "terra1guguht7azrmxluz2fv2jwqjsyhkau8um85gj5svdw6rvrcq2l9rswagzmt",
-    "currentTvl": 0.37478931780871244,
+    "currentTvl": 2.2918873744020924,
     "dust": true,
-    "status": "needed",
-    "bestNowNetUsd": -0.003259141678786716,
-    "requiredTvl": 0.8179622464248624,
-    "shortfall": 0.44317292861614993,
-    "progress": 0.45819879761790494,
-    "direction": "Buy DEEPSTATE in DEEPSTATE/PAXG, sell in DEEPSTATE/USDC.inj"
+    "status": "already",
+    "bestNowNetUsd": 0.00007837533243656107,
+    "requiredTvl": 2.2918873744020924,
+    "shortfall": 0,
+    "progress": 1,
+    "direction": "Buy DEEPSTATE in DEEPSTATE/PAXG, sell in DEEPSTATE/USDC.inj",
+    "bestSizeUsd": 0.03651741272548377,
+    "bestNetUsd": 0.00007837533243656107
    },
    {
     "key": "WBTC",
     "label": "DEEPSTATE/WBTC",
     "quote": "WBTC",
     "address": "terra1c5rnqsrw9wcyfh56jf847xwrmnr4qvnhmttcl7cd9lj7uls459csn92apr",
-    "currentTvl": 0.006604844900130022,
+    "currentTvl": 0.00663176410698452,
     "dust": true,
     "status": "needed",
-    "bestNowNetUsd": -0.48449886010608034,
-    "requiredTvl": 3.5243141842254255,
-    "shortfall": 3.5177093393252954,
-    "progress": 0.0018740794818160166,
-    "direction": "Buy DEEPSTATE in DEEPSTATE/USDC.inj, sell in DEEPSTATE/WBTC"
+    "bestNowNetUsd": -0.48393162088307506,
+    "requiredTvl": 23.761291822124164,
+    "shortfall": 23.75466005801718,
+    "progress": 0.00027909947643543846,
+    "direction": "Buy DEEPSTATE in DEEPSTATE/WBTC, sell in DEEPSTATE/USDC.inj"
    }
   ],
   "bestUse": {
-   "key": "PAXG",
-   "label": "DEEPSTATE/PAXG",
-   "quote": "PAXG",
-   "address": "terra1guguht7azrmxluz2fv2jwqjsyhkau8um85gj5svdw6rvrcq2l9rswagzmt",
-   "currentTvl": 0.37478931780871244,
+   "key": "WBTC",
+   "label": "DEEPSTATE/WBTC",
+   "quote": "WBTC",
+   "address": "terra1c5rnqsrw9wcyfh56jf847xwrmnr4qvnhmttcl7cd9lj7uls459csn92apr",
+   "currentTvl": 0.00663176410698452,
    "dust": true,
    "status": "needed",
-   "bestNowNetUsd": -0.003259141678786716,
-   "requiredTvl": 0.8179622464248624,
-   "shortfall": 0.44317292861614993,
-   "progress": 0.45819879761790494,
-   "direction": "Buy DEEPSTATE in DEEPSTATE/PAXG, sell in DEEPSTATE/USDC.inj"
+   "bestNowNetUsd": -0.48393162088307506,
+   "requiredTvl": 23.761291822124164,
+   "shortfall": 23.75466005801718,
+   "progress": 0.00027909947643543846,
+   "direction": "Buy DEEPSTATE in DEEPSTATE/WBTC, sell in DEEPSTATE/USDC.inj"
   },
-  "alreadyArbable": []
+  "alreadyArbable": [
+   {
+    "key": "PAXG",
+    "label": "DEEPSTATE/PAXG",
+    "direction": "Buy DEEPSTATE in DEEPSTATE/PAXG, sell in DEEPSTATE/USDC.inj",
+    "sizeUsd": 0.03651741272548377,
+    "netUsd": 0.00007837533243656107
+   }
+  ]
  },
  "routes": {
   "traded": {
-   "USDC": 0.00019553135695052606,
+   "USDC": 0.00019544359791287248,
    "LUNA": 0.0001952431098008954,
-   "ampLUNA": 0.00019606429371822848,
-   "PAXG": 0.0001796666064060484,
-   "WBTC": 0.00025713284902125795
+   "ampLUNA": 0.00019721551428841284,
+   "PAXG": 0.00018832051824313099,
+   "WBTC": 0.0001853980199437533
   },
   "pairs": {
    "USDC|LUNA": {
     "a": "USDC",
     "b": "LUNA",
-    "gapPct": 0.1476349920489506,
+    "gapPct": 0.10268639553094872,
     "route": {
-     "net": -0.0006117036088651034,
-     "sizeUsd": 0.01,
-     "gross": 0.0000025173425328445936,
+     "net": -0.0005260752165874877,
+     "sizeUsd": 0.06493816315762113,
+     "gross": 0.00008814573481046029,
      "swaps": 3,
      "gasUsd": 0.000614220951397948,
-     "bestGross": 0.0000025173425328445936,
-     "bestGrossSizeUsd": 0.01,
+     "bestGross": 0.00008814573481046029,
+     "bestGrossSizeUsd": 0.06493816315762113,
      "buyKey": "LUNA",
      "sellKey": "USDC",
      "buyLabel": "DEEPSTATE/LUNA",
      "sellLabel": "DEEPSTATE/USDC.inj",
-     "bestGrossEither": 0.0000025173425328445936
+     "bestGrossEither": 0.00008814573481046029
     },
     "level": "amber"
    },
    "USDC|ampLUNA": {
     "a": "USDC",
     "b": "ampLUNA",
-    "gapPct": 0.27255821061848984,
+    "gapPct": 0.9066126465448354,
     "route": {
-     "net": -0.00040952574162338607,
-     "sizeUsd": 0.00001,
-     "gross": -4.51073580873812e-8,
+     "net": -0.0002702423207622836,
+     "sizeUsd": 0.1,
+     "gross": 0.00013923831350301508,
      "swaps": 2,
      "gasUsd": 0.0004094806342652987,
-     "bestGross": -4.51073580873812e-8,
-     "bestGrossSizeUsd": 0.00001,
+     "bestGross": 0.00013923831350301508,
+     "bestGrossSizeUsd": 0.1,
      "buyKey": "USDC",
      "sellKey": "ampLUNA",
      "buyLabel": "DEEPSTATE/USDC.inj",
      "sellLabel": "DEEPSTATE/ampLUNA",
-     "bestGrossEither": -4.51073580873812e-8
+     "bestGrossEither": 0.00013923831350301508
     },
-    "level": "grey"
+    "level": "amber"
    },
    "USDC|PAXG": {
     "a": "USDC",
     "b": "PAXG",
-    "gapPct": 8.83010530550299,
+    "gapPct": 3.7824235703011633,
     "route": {
-     "net": -0.003259141678786716,
+     "net": 0.00007837533243656107,
      "sizeUsd": 0.03651741272548377,
-     "gross": -0.0028496610445214177,
+     "gross": 0.00048785596670185977,
      "swaps": 2,
      "gasUsd": 0.0004094806342652987,
-     "bestGross": -0.0028496610445214177,
+     "bestGross": 0.00048785596670185977,
      "bestGrossSizeUsd": 0.03651741272548377,
      "buyKey": "PAXG",
      "sellKey": "USDC",
      "buyLabel": "DEEPSTATE/PAXG",
      "sellLabel": "DEEPSTATE/USDC.inj",
-     "bestGrossEither": -0.0028496610445214177
+     "bestGrossEither": 0.00048785596670185977
     },
-    "level": "red"
+    "level": "green"
    },
    "USDC|WBTC": {
     "a": "USDC",
     "b": "WBTC",
-    "gapPct": 31.504661467837348,
+    "gapPct": 5.418384712073432,
     "route": {
-     "net": -0.48449886010608034,
+     "net": -0.48393162088307506,
      "sizeUsd": 0.4869675251658631,
-     "gross": -0.484089379471815,
+     "gross": -0.48352214024880974,
      "swaps": 2,
      "gasUsd": 0.0004094806342652987,
-     "bestGross": -0.484089379471815,
+     "bestGross": -0.48352214024880974,
      "bestGrossSizeUsd": 0.4869675251658631,
      "buyKey": "WBTC",
      "sellKey": "USDC",
      "buyLabel": "DEEPSTATE/WBTC",
      "sellLabel": "DEEPSTATE/USDC.inj",
-     "bestGrossEither": -0.484089379471815
+     "bestGrossEither": -0.48352214024880974
     },
     "level": "red"
    },
    "LUNA|ampLUNA": {
     "a": "LUNA",
     "b": "ampLUNA",
-    "gapPct": 0.4205955939600159,
+    "gapPct": 1.0102300099239736,
     "route": {
-     "net": -0.0005947265348539247,
-     "sizeUsd": 0.01,
-     "gross": 0.00001949441654402334,
+     "net": 0.0006043042140912002,
+     "sizeUsd": 0.1539926526059492,
+     "gross": 0.0012185251654891482,
      "swaps": 3,
      "gasUsd": 0.000614220951397948,
-     "bestGross": 0.00001949441654402334,
-     "bestGrossSizeUsd": 0.01,
+     "bestGross": 0.0012185251654891482,
+     "bestGrossSizeUsd": 0.1539926526059492,
      "buyKey": "LUNA",
      "sellKey": "ampLUNA",
      "buyLabel": "DEEPSTATE/LUNA",
      "sellLabel": "DEEPSTATE/ampLUNA",
-     "bestGrossEither": 0.00001949441654402334
+     "bestGrossEither": 0.0012185251654891482
     },
-    "level": "amber"
+    "level": "green"
    },
    "LUNA|PAXG": {
     "a": "LUNA",
     "b": "PAXG",
-    "gapPct": 8.669670845590494,
+    "gapPct": 3.6759624614175035,
     "route": {
-     "net": -0.004013989343101316,
+     "net": -0.0008253105899139565,
      "sizeUsd": 0.03651741272548377,
-     "gross": -0.0033997683917033686,
+     "gross": -0.00021108963851600854,
      "swaps": 3,
      "gasUsd": 0.000614220951397948,
-     "bestGross": -0.0033997683917033686,
+     "bestGross": -0.00021108963851600854,
      "bestGrossSizeUsd": 0.03651741272548377,
      "buyKey": "PAXG",
      "sellKey": "LUNA",
      "buyLabel": "DEEPSTATE/PAXG",
      "sellLabel": "DEEPSTATE/LUNA",
-     "bestGrossEither": -0.0033997683917033686
+     "bestGrossEither": -0.00021108963851600854
     },
     "level": "red"
    },
    "LUNA|WBTC": {
     "a": "LUNA",
     "b": "WBTC",
-    "gapPct": 31.69880836433938,
+    "gapPct": 5.310245416929993,
     "route": {
-     "net": -0.48474889767711316,
+     "net": -0.4841991840898305,
      "sizeUsd": 0.4869675251658631,
-     "gross": -0.4841346767257152,
+     "gross": -0.4835849631384325,
      "swaps": 3,
      "gasUsd": 0.000614220951397948,
-     "bestGross": -0.4841346767257152,
+     "bestGross": -0.4835849631384325,
      "bestGrossSizeUsd": 0.4869675251658631,
      "buyKey": "WBTC",
      "sellKey": "LUNA",
      "buyLabel": "DEEPSTATE/WBTC",
      "sellLabel": "DEEPSTATE/LUNA",
-     "bestGrossEither": -0.4841346767257152
+     "bestGrossEither": -0.4835849631384325
     },
     "level": "red"
    },
    "ampLUNA|PAXG": {
     "a": "ampLUNA",
     "b": "PAXG",
-    "gapPct": 9.126730693137898,
+    "gapPct": 4.723328147280248,
     "route": {
-     "net": -0.003378838973407088,
+     "net": 0.0004460718395581981,
      "sizeUsd": 0.03651741272548377,
-     "gross": -0.0029693583391417894,
+     "gross": 0.0008555524738234968,
      "swaps": 2,
      "gasUsd": 0.0004094806342652987,
-     "bestGross": -0.0029693583391417894,
+     "bestGross": 0.0008555524738234968,
      "bestGrossSizeUsd": 0.03651741272548377,
      "buyKey": "PAXG",
      "sellKey": "ampLUNA",
      "buyLabel": "DEEPSTATE/PAXG",
      "sellLabel": "DEEPSTATE/ampLUNA",
-     "bestGrossEither": -0.0029693583391417894
+     "bestGrossEither": 0.0008555524738234968
     },
-    "level": "red"
+    "level": "green"
    },
    "ampLUNA|WBTC": {
     "a": "ampLUNA",
     "b": "WBTC",
-    "gapPct": 31.147208981760556,
+    "gapPct": 6.374121119656384,
     "route": {
-     "net": -0.4844902493671241,
+     "net": -0.4838966679499247,
      "sizeUsd": 0.4869675251658631,
-     "gross": -0.48408076873285877,
+     "gross": -0.4834871873156594,
      "swaps": 2,
      "gasUsd": 0.0004094806342652987,
-     "bestGross": -0.48408076873285877,
+     "bestGross": -0.4834871873156594,
      "bestGrossSizeUsd": 0.4869675251658631,
      "buyKey": "WBTC",
      "sellKey": "ampLUNA",
      "buyLabel": "DEEPSTATE/WBTC",
      "sellLabel": "DEEPSTATE/ampLUNA",
-     "bestGrossEither": -0.48408076873285877
+     "bestGrossEither": -0.4834871873156594
     },
     "level": "red"
    },
    "PAXG|WBTC": {
     "a": "PAXG",
     "b": "WBTC",
-    "gapPct": 43.1166615570926,
+    "gapPct": 1.5763373849754903,
     "route": null,
-    "level": "red"
+    "level": "amber"
    }
   },
   "routes": [
    {
-    "net": -0.00040952574162338607,
-    "sizeUsd": 0.00001,
-    "gross": -4.51073580873812e-8,
-    "swaps": 2,
-    "gasUsd": 0.0004094806342652987,
-    "bestGross": -4.51073580873812e-8,
-    "bestGrossSizeUsd": 0.00001,
-    "buyKey": "USDC",
-    "sellKey": "ampLUNA",
-    "buyLabel": "DEEPSTATE/USDC.inj",
-    "sellLabel": "DEEPSTATE/ampLUNA",
-    "bestGrossEither": -4.51073580873812e-8,
-    "gapPct": 0.27255821061848984,
-    "pair": [
-     "USDC",
-     "ampLUNA"
-    ]
-   },
-   {
-    "net": -0.0005947265348539247,
-    "sizeUsd": 0.01,
-    "gross": 0.00001949441654402334,
+    "net": 0.0006043042140912002,
+    "sizeUsd": 0.1539926526059492,
+    "gross": 0.0012185251654891482,
     "swaps": 3,
     "gasUsd": 0.000614220951397948,
-    "bestGross": 0.00001949441654402334,
-    "bestGrossSizeUsd": 0.01,
+    "bestGross": 0.0012185251654891482,
+    "bestGrossSizeUsd": 0.1539926526059492,
     "buyKey": "LUNA",
     "sellKey": "ampLUNA",
     "buyLabel": "DEEPSTATE/LUNA",
     "sellLabel": "DEEPSTATE/ampLUNA",
-    "bestGrossEither": 0.00001949441654402334,
-    "gapPct": 0.4205955939600159,
+    "bestGrossEither": 0.0012185251654891482,
+    "gapPct": 1.0102300099239736,
     "pair": [
      "LUNA",
      "ampLUNA"
     ]
    },
    {
-    "net": -0.0006117036088651034,
-    "sizeUsd": 0.01,
-    "gross": 0.0000025173425328445936,
+    "net": 0.0004460718395581981,
+    "sizeUsd": 0.03651741272548377,
+    "gross": 0.0008555524738234968,
+    "swaps": 2,
+    "gasUsd": 0.0004094806342652987,
+    "bestGross": 0.0008555524738234968,
+    "bestGrossSizeUsd": 0.03651741272548377,
+    "buyKey": "PAXG",
+    "sellKey": "ampLUNA",
+    "buyLabel": "DEEPSTATE/PAXG",
+    "sellLabel": "DEEPSTATE/ampLUNA",
+    "bestGrossEither": 0.0008555524738234968,
+    "gapPct": 4.723328147280248,
+    "pair": [
+     "ampLUNA",
+     "PAXG"
+    ]
+   },
+   {
+    "net": 0.00007837533243656107,
+    "sizeUsd": 0.03651741272548377,
+    "gross": 0.00048785596670185977,
+    "swaps": 2,
+    "gasUsd": 0.0004094806342652987,
+    "bestGross": 0.00048785596670185977,
+    "bestGrossSizeUsd": 0.03651741272548377,
+    "buyKey": "PAXG",
+    "sellKey": "USDC",
+    "buyLabel": "DEEPSTATE/PAXG",
+    "sellLabel": "DEEPSTATE/USDC.inj",
+    "bestGrossEither": 0.00048785596670185977,
+    "gapPct": 3.7824235703011633,
+    "pair": [
+     "USDC",
+     "PAXG"
+    ]
+   },
+   {
+    "net": -0.0002702423207622836,
+    "sizeUsd": 0.1,
+    "gross": 0.00013923831350301508,
+    "swaps": 2,
+    "gasUsd": 0.0004094806342652987,
+    "bestGross": 0.00013923831350301508,
+    "bestGrossSizeUsd": 0.1,
+    "buyKey": "USDC",
+    "sellKey": "ampLUNA",
+    "buyLabel": "DEEPSTATE/USDC.inj",
+    "sellLabel": "DEEPSTATE/ampLUNA",
+    "bestGrossEither": 0.00013923831350301508,
+    "gapPct": 0.9066126465448354,
+    "pair": [
+     "USDC",
+     "ampLUNA"
+    ]
+   },
+   {
+    "net": -0.0005260752165874877,
+    "sizeUsd": 0.06493816315762113,
+    "gross": 0.00008814573481046029,
     "swaps": 3,
     "gasUsd": 0.000614220951397948,
-    "bestGross": 0.0000025173425328445936,
-    "bestGrossSizeUsd": 0.01,
+    "bestGross": 0.00008814573481046029,
+    "bestGrossSizeUsd": 0.06493816315762113,
     "buyKey": "LUNA",
     "sellKey": "USDC",
     "buyLabel": "DEEPSTATE/LUNA",
     "sellLabel": "DEEPSTATE/USDC.inj",
-    "bestGrossEither": 0.0000025173425328445936,
-    "gapPct": 0.1476349920489506,
+    "bestGrossEither": 0.00008814573481046029,
+    "gapPct": 0.10268639553094872,
     "pair": [
      "USDC",
      "LUNA"
     ]
    },
    {
-    "net": -0.003259141678786716,
+    "net": -0.0008253105899139565,
     "sizeUsd": 0.03651741272548377,
-    "gross": -0.0028496610445214177,
-    "swaps": 2,
-    "gasUsd": 0.0004094806342652987,
-    "bestGross": -0.0028496610445214177,
-    "bestGrossSizeUsd": 0.03651741272548377,
-    "buyKey": "PAXG",
-    "sellKey": "USDC",
-    "buyLabel": "DEEPSTATE/PAXG",
-    "sellLabel": "DEEPSTATE/USDC.inj",
-    "bestGrossEither": -0.0028496610445214177,
-    "gapPct": 8.83010530550299,
-    "pair": [
-     "USDC",
-     "PAXG"
-    ]
-   },
-   {
-    "net": -0.003378838973407088,
-    "sizeUsd": 0.03651741272548377,
-    "gross": -0.0029693583391417894,
-    "swaps": 2,
-    "gasUsd": 0.0004094806342652987,
-    "bestGross": -0.0029693583391417894,
-    "bestGrossSizeUsd": 0.03651741272548377,
-    "buyKey": "PAXG",
-    "sellKey": "ampLUNA",
-    "buyLabel": "DEEPSTATE/PAXG",
-    "sellLabel": "DEEPSTATE/ampLUNA",
-    "bestGrossEither": -0.0029693583391417894,
-    "gapPct": 9.126730693137898,
-    "pair": [
-     "ampLUNA",
-     "PAXG"
-    ]
-   },
-   {
-    "net": -0.004013989343101316,
-    "sizeUsd": 0.03651741272548377,
-    "gross": -0.0033997683917033686,
+    "gross": -0.00021108963851600854,
     "swaps": 3,
     "gasUsd": 0.000614220951397948,
-    "bestGross": -0.0033997683917033686,
+    "bestGross": -0.00021108963851600854,
     "bestGrossSizeUsd": 0.03651741272548377,
     "buyKey": "PAXG",
     "sellKey": "LUNA",
     "buyLabel": "DEEPSTATE/PAXG",
     "sellLabel": "DEEPSTATE/LUNA",
-    "bestGrossEither": -0.0033997683917033686,
-    "gapPct": 8.669670845590494,
+    "bestGrossEither": -0.00021108963851600854,
+    "gapPct": 3.6759624614175035,
     "pair": [
      "LUNA",
      "PAXG"
     ]
    },
    {
-    "net": -0.4844902493671241,
+    "net": -0.4838966679499247,
     "sizeUsd": 0.4869675251658631,
-    "gross": -0.48408076873285877,
+    "gross": -0.4834871873156594,
     "swaps": 2,
     "gasUsd": 0.0004094806342652987,
-    "bestGross": -0.48408076873285877,
+    "bestGross": -0.4834871873156594,
     "bestGrossSizeUsd": 0.4869675251658631,
     "buyKey": "WBTC",
     "sellKey": "ampLUNA",
     "buyLabel": "DEEPSTATE/WBTC",
     "sellLabel": "DEEPSTATE/ampLUNA",
-    "bestGrossEither": -0.48408076873285877,
-    "gapPct": 31.147208981760556,
+    "bestGrossEither": -0.4834871873156594,
+    "gapPct": 6.374121119656384,
     "pair": [
      "ampLUNA",
      "WBTC"
     ]
    },
    {
-    "net": -0.48449886010608034,
+    "net": -0.48393162088307506,
     "sizeUsd": 0.4869675251658631,
-    "gross": -0.484089379471815,
+    "gross": -0.48352214024880974,
     "swaps": 2,
     "gasUsd": 0.0004094806342652987,
-    "bestGross": -0.484089379471815,
+    "bestGross": -0.48352214024880974,
     "bestGrossSizeUsd": 0.4869675251658631,
     "buyKey": "WBTC",
     "sellKey": "USDC",
     "buyLabel": "DEEPSTATE/WBTC",
     "sellLabel": "DEEPSTATE/USDC.inj",
-    "bestGrossEither": -0.484089379471815,
-    "gapPct": 31.504661467837348,
+    "bestGrossEither": -0.48352214024880974,
+    "gapPct": 5.418384712073432,
     "pair": [
      "USDC",
      "WBTC"
     ]
    },
    {
-    "net": -0.48474889767711316,
+    "net": -0.4841991840898305,
     "sizeUsd": 0.4869675251658631,
-    "gross": -0.4841346767257152,
+    "gross": -0.4835849631384325,
     "swaps": 3,
     "gasUsd": 0.000614220951397948,
-    "bestGross": -0.4841346767257152,
+    "bestGross": -0.4835849631384325,
     "bestGrossSizeUsd": 0.4869675251658631,
     "buyKey": "WBTC",
     "sellKey": "LUNA",
     "buyLabel": "DEEPSTATE/WBTC",
     "sellLabel": "DEEPSTATE/LUNA",
-    "bestGrossEither": -0.4841346767257152,
-    "gapPct": 31.69880836433938,
+    "bestGrossEither": -0.4835849631384325,
+    "gapPct": 5.310245416929993,
     "pair": [
      "LUNA",
      "WBTC"
@@ -862,100 +946,158 @@ window.DS_SNAPSHOT = {
    }
   ],
   "best": {
-   "net": -0.00040952574162338607,
-   "sizeUsd": 0.00001,
-   "gross": -4.51073580873812e-8,
-   "swaps": 2,
-   "gasUsd": 0.0004094806342652987,
-   "bestGross": -4.51073580873812e-8,
-   "bestGrossSizeUsd": 0.00001,
-   "buyKey": "USDC",
+   "net": 0.0006043042140912002,
+   "sizeUsd": 0.1539926526059492,
+   "gross": 0.0012185251654891482,
+   "swaps": 3,
+   "gasUsd": 0.000614220951397948,
+   "bestGross": 0.0012185251654891482,
+   "bestGrossSizeUsd": 0.1539926526059492,
+   "buyKey": "LUNA",
    "sellKey": "ampLUNA",
-   "buyLabel": "DEEPSTATE/USDC.inj",
+   "buyLabel": "DEEPSTATE/LUNA",
    "sellLabel": "DEEPSTATE/ampLUNA",
-   "bestGrossEither": -4.51073580873812e-8,
-   "gapPct": 0.27255821061848984,
+   "bestGrossEither": 0.0012185251654891482,
+   "gapPct": 1.0102300099239736,
    "pair": [
-    "USDC",
+    "LUNA",
     "ampLUNA"
    ]
   },
-  "profitable": [],
+  "profitable": [
+   {
+    "net": 0.0006043042140912002,
+    "sizeUsd": 0.1539926526059492,
+    "gross": 0.0012185251654891482,
+    "swaps": 3,
+    "gasUsd": 0.000614220951397948,
+    "bestGross": 0.0012185251654891482,
+    "bestGrossSizeUsd": 0.1539926526059492,
+    "buyKey": "LUNA",
+    "sellKey": "ampLUNA",
+    "buyLabel": "DEEPSTATE/LUNA",
+    "sellLabel": "DEEPSTATE/ampLUNA",
+    "bestGrossEither": 0.0012185251654891482,
+    "gapPct": 1.0102300099239736,
+    "pair": [
+     "LUNA",
+     "ampLUNA"
+    ]
+   },
+   {
+    "net": 0.0004460718395581981,
+    "sizeUsd": 0.03651741272548377,
+    "gross": 0.0008555524738234968,
+    "swaps": 2,
+    "gasUsd": 0.0004094806342652987,
+    "bestGross": 0.0008555524738234968,
+    "bestGrossSizeUsd": 0.03651741272548377,
+    "buyKey": "PAXG",
+    "sellKey": "ampLUNA",
+    "buyLabel": "DEEPSTATE/PAXG",
+    "sellLabel": "DEEPSTATE/ampLUNA",
+    "bestGrossEither": 0.0008555524738234968,
+    "gapPct": 4.723328147280248,
+    "pair": [
+     "ampLUNA",
+     "PAXG"
+    ]
+   },
+   {
+    "net": 0.00007837533243656107,
+    "sizeUsd": 0.03651741272548377,
+    "gross": 0.00048785596670185977,
+    "swaps": 2,
+    "gasUsd": 0.0004094806342652987,
+    "bestGross": 0.00048785596670185977,
+    "bestGrossSizeUsd": 0.03651741272548377,
+    "buyKey": "PAXG",
+    "sellKey": "USDC",
+    "buyLabel": "DEEPSTATE/PAXG",
+    "sellLabel": "DEEPSTATE/USDC.inj",
+    "bestGrossEither": 0.00048785596670185977,
+    "gapPct": 3.7824235703011633,
+    "pair": [
+     "USDC",
+     "PAXG"
+    ]
+   }
+  ],
   "headline": {
    "low": {
-    "key": "LUNA",
-    "label": "DEEPSTATE/LUNA",
-    "priceUsd": 0.0001952431098008954,
-    "tvlUsd": 103.17057465049197
+    "key": "PAXG",
+    "label": "DEEPSTATE/PAXG",
+    "priceUsd": 0.00018832051824313099,
+    "tvlUsd": 2.2918873744020924
    },
    "high": {
     "key": "ampLUNA",
     "label": "DEEPSTATE/ampLUNA",
-    "priceUsd": 0.00019606429371822848,
-    "tvlUsd": 7.79965534442805
+    "priceUsd": 0.00019721551428841284,
+    "tvlUsd": 20.90802045184194
    },
-   "pct": 0.4205955939600159
+   "pct": 4.723328147280248
   },
   "allSpread": {
    "low": {
-    "key": "PAXG",
-    "label": "DEEPSTATE/PAXG",
-    "priceUsd": 0.0001796666064060484,
-    "tvlUsd": 0.37478931780871244
-   },
-   "high": {
     "key": "WBTC",
     "label": "DEEPSTATE/WBTC",
-    "priceUsd": 0.00025713284902125795,
-    "tvlUsd": 0.006604844900130022
+    "priceUsd": 0.0001853980199437533,
+    "tvlUsd": 0.00663176410698452
    },
-   "pct": 43.1166615570926
+   "high": {
+    "key": "ampLUNA",
+    "label": "DEEPSTATE/ampLUNA",
+    "priceUsd": 0.00019721551428841284,
+    "tvlUsd": 20.90802045184194
+   },
+   "pct": 6.374121119656384
   },
   "quotes": {
    "USDC": {
     "buy": {
-     "10": 0.00019855670148696318,
-     "100": 0.00021334548599951647
+     "10": 0.00019846679332972644,
+     "100": 0.00021337338940051324
     },
     "sell": {
-     "10": 0.00019370143998697975,
-     "100": 0.00018547328201717114
+     "10": 0.00019366261446943992,
+     "100": 0.00018548847450998215
     }
    },
    "LUNA": {
     "buy": {
-     "10": 0.00023415434958318356,
-     "100": 0.0005740339457667106
+     "10": 0.00023362209639797216,
+     "100": 0.000573537111646415
     },
     "sell": {
-     "10": 0.00016534668061419318,
-     "100": 0.00006715240207243504
+     "10": 0.00016486131130378901,
+     "100": 0.0000669526413377788
     }
    },
    "ampLUNA": {
     "buy": {
-     "10": 0.0006949117072817398,
-     "100": 0.005221813706333823
+     "10": 0.00038927082460472434,
+     "100": 0.0021062820906696837
     },
     "sell": {
-     "10": 0.00005430148506051633,
-     "100": 0.000007251469385405218
+     "10": 0.00010188835565628997,
+     "100": 0.000018730290233042486
     }
    },
    "PAXG": {
     "buy": {
-     "10": 0.009948957585402077,
-     "100": 0.09792911431602681
+     "10": 0.0018416192806886655,
+     "100": 0.016734053238205548
     },
     "sell": {
-     "10": 0.000003193506053345176,
-     "100": 3.2451709608873993e-7
+     "10": 0.000019311731074145285,
+     "100": 0.000002124805256338875
     }
    },
    "WBTC": {
     "buy": {
-     "10": 0.6734899302623963,
-     "100": 6.732760116562409
+     "10": 0.5629131100494784,
+     "100": 5.627573903602879
     },
     "sell": {
      "10": null,
@@ -966,48 +1108,48 @@ window.DS_SNAPSHOT = {
  },
  "headline": {
   "low": {
-   "key": "LUNA",
-   "label": "DEEPSTATE/LUNA",
-   "priceUsd": 0.0001952431098008954,
-   "tvlUsd": 103.17057465049197
+   "key": "PAXG",
+   "label": "DEEPSTATE/PAXG",
+   "priceUsd": 0.00018832051824313099,
+   "tvlUsd": 2.2918873744020924
   },
   "high": {
    "key": "ampLUNA",
    "label": "DEEPSTATE/ampLUNA",
-   "priceUsd": 0.00019606429371822848,
-   "tvlUsd": 7.79965534442805
+   "priceUsd": 0.00019721551428841284,
+   "tvlUsd": 20.90802045184194
   },
-  "pct": 0.4205955939600159
+  "pct": 4.723328147280248
  },
  "allSpread": {
   "low": {
-   "key": "PAXG",
-   "label": "DEEPSTATE/PAXG",
-   "priceUsd": 0.0001796666064060484,
-   "tvlUsd": 0.37478931780871244
-  },
-  "high": {
    "key": "WBTC",
    "label": "DEEPSTATE/WBTC",
-   "priceUsd": 0.00025713284902125795,
-   "tvlUsd": 0.006604844900130022
+   "priceUsd": 0.0001853980199437533,
+   "tvlUsd": 0.00663176410698452
   },
-  "pct": 43.1166615570926
+  "high": {
+   "key": "ampLUNA",
+   "label": "DEEPSTATE/ampLUNA",
+   "priceUsd": 0.00019721551428841284,
+   "tvlUsd": 20.90802045184194
+  },
+  "pct": 6.374121119656384
  },
  "health": {
-  "score": 88.91549133739134,
+  "score": 65.75989485505255,
   "components": [
    {
     "key": "spread",
     "label": "Price spread",
-    "score": 100,
-    "detail": "Headline spread 0.42% (full marks at or below 0.52%, zero at 5%)"
+    "score": 6.17571099820875,
+    "detail": "Headline spread 4.72% (full marks at or below 0.52%, zero at 5%)"
    },
    {
     "key": "depth",
     "label": "Depth",
-    "score": 58.95493222654873,
-    "detail": "$100 buy in DEEPSTATE/USDC.inj costs 10.85% (full marks at or below 1%, zero at 25%)"
+    "score": 59.99659957524883,
+    "detail": "$100 buy in DEEPSTATE/USDC.inj costs 10.60% (full marks at or below 1%, zero at 25%)"
    },
    {
     "key": "validator",
@@ -1018,35 +1160,35 @@ window.DS_SNAPSHOT = {
    {
     "key": "balance",
     "label": "Pool balance",
-    "score": 97.50703312301646,
+    "score": 97.66726884675246,
     "detail": "Smaller side holds 48.8% of pool value on average (50% = balanced)"
    }
   ],
   "missing": 0
  },
  "signal": {
-  "level": "amber",
-  "label": "Marginal",
+  "level": "green",
+  "label": "Opportunity",
   "bestRoute": {
-   "net": -0.00040952574162338607,
-   "sizeUsd": 0.00001,
-   "gross": -4.51073580873812e-8,
-   "swaps": 2,
-   "gasUsd": 0.0004094806342652987,
-   "bestGross": -4.51073580873812e-8,
-   "bestGrossSizeUsd": 0.00001,
-   "buyKey": "USDC",
+   "net": 0.0006043042140912002,
+   "sizeUsd": 0.1539926526059492,
+   "gross": 0.0012185251654891482,
+   "swaps": 3,
+   "gasUsd": 0.000614220951397948,
+   "bestGross": 0.0012185251654891482,
+   "bestGrossSizeUsd": 0.1539926526059492,
+   "buyKey": "LUNA",
    "sellKey": "ampLUNA",
-   "buyLabel": "DEEPSTATE/USDC.inj",
+   "buyLabel": "DEEPSTATE/LUNA",
    "sellLabel": "DEEPSTATE/ampLUNA",
-   "bestGrossEither": -4.51073580873812e-8,
-   "gapPct": 0.27255821061848984,
+   "bestGrossEither": 0.0012185251654891482,
+   "gapPct": 1.0102300099239736,
    "pair": [
-    "USDC",
+    "LUNA",
     "ampLUNA"
    ]
   },
-  "detail": "Traded-price gap of 0.42% between DEEPSTATE/LUNA and DEEPSTATE/ampLUNA beats swap fees at some size, but no route is profitable after gas and minimum trade size. Best route (DEEPSTATE/USDC.inj -> DEEPSTATE/ampLUNA) nets -$0.00041 after costs."
+  "detail": "Best route: buy DEEPSTATE in DEEPSTATE/LUNA, sell in DEEPSTATE/ampLUNA. About $0.1540 in, net about $0.00060 after swap fees and estimated gas (3 swaps). 3 profitable routes found."
  },
- "snapshotAt": "2026-12-28T03:45:02.038Z"
+ "snapshotAt": "2026-12-28T04:59:09.746Z"
 };

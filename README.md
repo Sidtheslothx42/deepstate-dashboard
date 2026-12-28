@@ -22,6 +22,25 @@ Live site: https://sidtheslothx42.github.io/deepstate-dashboard/
 
 If every live query fails, the page falls back to an embedded snapshot and labels it with the snapshot time.
 
+
+## Visual panels added later
+
+- **Animated health ring:** the 0–100 score as a large ring, with four inner segments for the components. Changes animate, and the ring pulses briefly when the rounded score changes.
+- **Pool network:** DEEPSTATE in the centre with the five pools around it. Edge thickness follows pool TVL on a log scale; edge colour is the traded-price gap against DEEPSTATE/USDC.inj, using the signal rules. Hover or tap a node or edge for details.
+- **Price history:** swaps reconstructed from on-chain `wasm` swap events, with 24h and 7d views, a line or candle view, and volume bars. Each point is the swap's execution price in USD.
+- **Spread heatmap:** the traded-price gap grid, coloured by the signal rules. Numbers appear on hover or tap.
+- **Liquidity depth curves:** price impact plus fee against trade size ($1 to $10,000, log scale) for buys and sells, from the pools' concentrated-liquidity math.
+- **Live activity:** the latest swaps and liquidity additions/removals across the five pools, newest first. Shows pool, direction, size, execution price and time, with a Mintscan link to the transaction. Trader addresses are never stored or shown.
+- **Supply and burns:** total supply since the token was created, with each CW20 burn marked and listed.
+
+### History data
+
+Transaction search uses the public LCD: `/cosmos/tx/v1beta1/txs?query=wasm._contract_address='<contract>'&order_by=ORDER_BY_DESC&limit=100&page=N`. It sends CORS headers, so the browser can call it, but each page is large (about 2 MB) because full transactions are returned. So the full history is prebuilt into `data/history.json` by `scripts/build-history.mjs`, which a GitHub Actions workflow (`.github/workflows/history.yml`) reruns every 30 minutes and commits when it changes. The page loads that small file first (and a localStorage cache), then tops it up with the newest page of transactions for each pool and the token, and repeats the top-up every 30 seconds. The stored records keep only pool, kind, direction, amounts, price, time, height and tx hash.
+
+USD conversion for history: USDC.inj = $1; LUNA = CoinGecko hourly LUNA price at the swap time; ampLUNA = that LUNA price × the current Eris exchange rate; WBTC and PAXG = CoinGecko hourly USD prices. If a historical price is missing, the current price is used.
+
+Burns come from `wasm` events with `action=burn` on the token contract. The check shown on the page compares 80,000,000 minus all burns with the current on-chain supply.
+
 ## USD normalisation
 
 | Asset | Source |
@@ -43,6 +62,10 @@ The code is plain HTML/CSS/JS with no build step, split so wallet and transactio
 | `js/data.js` | Data layer: queries pools, simulations, prices and validator stats, computes traded-price routes, the signal, liquidity needs and the health score, and returns one dashboard model. |
 | `js/snapshot.js` | Embedded fallback snapshot. |
 | `js/ui.js` | Rendering only (cards, charts, gauges, tables). |
+| `js/events.js` | Parses swap, liquidity and burn events from tx search results (browser and Node). |
+| `js/visuals.js` | Iteration 4 visuals: health ring, network map, price history, depth curves, heatmap, activity feed, supply timeline. |
+| `data/history.json` | Prebuilt event history, refreshed by GitHub Actions. |
+| `scripts/build-history.mjs` | Builds `data/history.json`. |
 | `js/app.js` | Wiring: initial load, 30-second refresh, manual refresh. |
 
 A future wallet module (connect, signing) and transaction module (swaps, liquidity) can sit beside `js/lcd.js` and read addresses from `config.js`; the UI can call them without changing the query or math layers.

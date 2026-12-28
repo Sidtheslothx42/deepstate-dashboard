@@ -18,6 +18,7 @@
       contract: "terra13lc4xzfmzfgds5zux5pp3zuqf665akrdzwlumnjykrt850n96lvsz5y0wg",
       decimals: 6,
       maxSupply: 80000000, // fixed max; minter query returns null
+      createdAt: "2026-10-04T13:00:17Z", // contract creation block 23133789
     },
 
     astroportFactory: "terra14x9fr055x5hvr48hzy2t4q7kvjvfttsvxusa4xsdcy702mnzsvuqprer8r",

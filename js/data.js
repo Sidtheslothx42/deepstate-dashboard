@@ -154,6 +154,7 @@
       row.deepstateInfo = res.deepstateInfo;
       row.quoteInfo = res.quoteInfo;
       row._pcl = { xs: [row.deepstate, row.quoteAmount], p: r.value.params };
+      row.pclParams = r.value.params; // kept for depth curves (snapshot included)
       pools.push(row);
     }
 

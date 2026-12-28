@@ -13,7 +13,9 @@
   <script src="js/math.js" defer></script>
   <script src="js/data.js" defer></script>
   <script src="js/snapshot.js" defer></script>
+  <script src="js/events.js" defer></script>
   <script src="js/ui.js" defer></script>
+  <script src="js/visuals.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -38,6 +40,7 @@
   <main>
     <section class="panel health" id="healthPanel">
       <div class="health-gauge" id="healthGauge"></div>
+      <div class="health-ring" id="healthRing" aria-hidden="true"></div>
       <div class="health-body">
         <div class="panel-head"><h2>Token health</h2><span class="muted" id="healthNote">Average of four components, each scored 0–100</span></div>
         <div id="healthBars" class="health-bars"></div>
@@ -76,6 +79,27 @@
       </div>
     </section>
 
+    <section class="grid-2 history-grid">
+      <div class="panel" id="networkPanel">
+        <div class="panel-head"><h2>Pool network</h2><span class="muted">Edge thickness: pool TVL (log) · edge colour: traded-price gap vs DEEPSTATE/USDC.inj</span></div>
+        <div id="networkMap" class="network-map"></div>
+        <div class="legend net-legend"><span><i style="background:#2fd18b"></i>Profitable route</span><span><i style="background:#f2b63d"></i>Beats fees, not profitable</span><span><i style="background:#f0525f"></i>Wide gap (≥3%), not executable</span><span><i style="background:#6b7689"></i>Within fees</span></div>
+        <div id="networkTip" class="tip" hidden></div>
+      </div>
+      <div class="panel" id="historyPanel">
+        <div class="panel-head">
+          <h2>Price history</h2>
+          <div class="seg-row">
+            <div class="seg" id="histRange"><button type="button" data-range="24h" class="active">24h</button><button type="button" data-range="7d">7d</button></div>
+            <div class="seg" id="histStyle"><button type="button" data-style="line" class="active">Line</button><button type="button" data-style="candles">Candles</button></div>
+          </div>
+        </div>
+        <div id="histStats" class="hist-stats"></div>
+        <div class="chart-wrap" id="histChartWrap"><canvas id="histChart"></canvas></div>
+        <p class="muted small" id="histNote">Loading on-chain swap history…</p>
+      </div>
+    </section>
+
     <section class="panel" id="liquidityPanel">
       <div class="panel-head"><h2>Liquidity needed to close the spread</h2><span class="muted">Where liquidity helps most · each pool vs DEEPSTATE/USDC.inj</span></div>
       <div id="bestUse" class="best-use"></div>
@@ -97,7 +121,8 @@
 
     <section class="panel">
       <div class="panel-head"><h2>Spread matrix</h2><span class="muted">Traded price in row vs column, % · colours use the signal rules</span></div>
-      <div class="table-scroll"><table id="spreadTable" class="matrix"></table></div>
+      <div id="heatGrid" class="heat" role="table" aria-label="Spread heatmap"></div>
+      <div class="table-scroll" hidden><table id="spreadTable" class="matrix"></table></div>
       <div id="arbLine" class="arb-line muted"></div>
     </section>
 
@@ -111,6 +136,26 @@
       </div>
       <p class="muted small">Cost versus the pool's internal price, including the pool fee and price impact, from on-chain swap simulation.</p>
       <div id="slipGrid" class="slip-grid"></div>
+    </section>
+
+    <section class="panel" id="curvesPanel">
+      <div class="panel-head"><h2>Liquidity depth curves</h2><span class="muted">Price impact vs trade size, buy and sell · log scale · pools' concentrated-liquidity math</span></div>
+      <div class="chart-wrap" id="curvesWrap"><canvas id="curvesChart"></canvas></div>
+      <p class="muted small">Each line shows how far the average execution price moves against you as the trade grows, including the pool fee. Buy = paying the quote asset for DEEPSTATE; sell = selling DEEPSTATE for the quote asset. Trade size is in USD at current prices. Flat, low lines mean deeper liquidity.</p>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel" id="feedPanel">
+        <div class="panel-head"><h2>Live activity</h2><span class="muted" id="feedStatus">Swaps and liquidity changes · newest first</span></div>
+        <div id="feedList" class="feed"></div>
+        <p class="muted small">Pool, direction, size, execution price and time only. Trader addresses are not shown. Each row links to its transaction on Mintscan.</p>
+      </div>
+      <div class="panel" id="supplyTimelinePanel">
+        <div class="panel-head"><h2>Supply and burns</h2><span class="muted">Total supply since the token was created</span></div>
+        <div class="chart-wrap short"><canvas id="supplyChart"></canvas></div>
+        <div id="burnList" class="burn-list"></div>
+        <p class="muted small" id="supplyNote"></p>
+      </div>
     </section>
 
     <section class="grid-2">
