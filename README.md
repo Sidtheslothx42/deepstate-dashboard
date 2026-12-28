@@ -1,6 +1,6 @@
 # DEEPSTATE Monitor
 
-A dark, glanceable dashboard for the **$DEEPSTATE** token on Terra 2.0 (phoenix-1). It reads live data in the browser from public phoenix-1 LCD endpoints and refreshes every 30 seconds. Times are shown in AWST (Perth, UTC+8).
+A dark, glanceable dashboard for the **$DEEPSTATE** token on Terra 2.0 (phoenix-1). It reads live data in the browser from public phoenix-1 LCD endpoints and refreshes every 30 seconds. Times are shown in UTC (24-hour format).
 
 Live site: https://sidtheslothx42.github.io/deepstate-dashboard/
 

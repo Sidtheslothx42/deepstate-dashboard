@@ -24,8 +24,9 @@
     if (a < 1000) return sign + "$" + a.toFixed(2);
     return sign + "$" + a.toLocaleString("en-US", { maximumFractionDigits: 0 });
   }
+  // UTC, 24h: dd/mm hh:mm
   function awst(sec) {
-    const d = new Date(sec * 1000 + 8 * 3600 * 1000);
+    const d = new Date(sec * 1000);
     const p = (n) => String(n).padStart(2, "0");
     return p(d.getUTCDate()) + "/" + p(d.getUTCMonth() + 1) + " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes());
   }
@@ -323,7 +324,7 @@
     if (!hist && cached && cached.records) { hist = { ...cached, source: "cache" }; renderHistoryAll(); }
     if (!topUpOnly || !hist || !hist.coverage) {
       try {
-        const res = await fetch("data/history.json", { cache: "no-cache" });
+        const res = await fetch("data/history.json?v=7", { cache: "no-cache" });
         if (res.ok) {
           const d = await res.json();
           const merged = E().dedupe([...(hist ? hist.records : []), ...(d.records || [])]);
@@ -504,7 +505,7 @@
         plugins: {
           legend: { labels: { color: "#d5d9e0", boxWidth: 14, font: { size: 11 } , filter: (l) => l.text !== "All pools" } },
           tooltip: { callbacks: {
-            title: (it) => awst(it[0].parsed.x / 1000) + " AWST",
+            title: (it) => awst(it[0].parsed.x / 1000) + " UTC",
             label: (c) => {
               if (c.dataset.candle) { const r = c.raw; return "O " + fmtPrice(r.o) + " H " + fmtPrice(r.h) + " L " + fmtPrice(r.l) + " C " + fmtPrice(r.c); }
               const s = c.raw.s;
@@ -531,7 +532,7 @@
         data: { datasets: [{ label: "Volume (USD)", data: vol.map((v, i) => ({ x: (b0 + i * bucket + bucket / 2) * 1000, y: v })), backgroundColor: "rgba(170, 178, 192, 0.55)", barPercentage: 0.85, categoryPercentage: 1, barThickness: undefined }] },
         options: {
           responsive: true, maintainAspectRatio: false, animation: false,
-          plugins: { legend: { display: false }, tooltip: { callbacks: { title: (it) => awst(it[0].parsed.x / 1000) + " AWST", label: (c) => "Volume " + fmtUsd(c.parsed.y) } }, ...zoomOpts("x", ({ chart }) => {
+          plugins: { legend: { display: false }, tooltip: { callbacks: { title: (it) => awst(it[0].parsed.x / 1000) + " UTC", label: (c) => "Volume " + fmtUsd(c.parsed.y) } }, ...zoomOpts("x", ({ chart }) => {
             histView = { min: chart.scales.x.min, max: chart.scales.x.max };
             charts.hist.options.scales.x.min = chart.scales.x.min; charts.hist.options.scales.x.max = chart.scales.x.max;
             rescaleY(charts.hist, pricePts, histScale === "log"); charts.hist.update("none"); drawBrush();
@@ -554,7 +555,7 @@
     drawBrush();
 
     const gen = hist.generatedAt ? new Date(hist.generatedAt) : null;
-    note.textContent = "Built from on-chain swap events in the five pools" + (swaps.length ? "" : " (no swaps in this window)") + ". Each point is a swap's execution price (fees included), converted to USD: USDC.inj at $1; LUNA at the CoinGecko hourly LUNA price for that time; ampLUNA at that LUNA price × the current Eris exchange rate; WBTC and PAXG at their CoinGecko hourly USD price. If a historical price is missing, the current price is used. Volume is the quote side of each swap in USD, shown in the pane below the price. Times are AWST. History file updated " + (gen ? awst(gen.getTime() / 1000) + " AWST" : "—") + (hist.topUpAt ? ", topped up live in this browser" : "") + ".";
+    note.textContent = "Built from on-chain swap events in the five pools" + (swaps.length ? "" : " (no swaps in this window)") + ". Each point is a swap's execution price (fees included), converted to USD: USDC.inj at $1; LUNA at the CoinGecko hourly LUNA price for that time; ampLUNA at that LUNA price × the current Eris exchange rate; WBTC and PAXG at their CoinGecko hourly USD price. If a historical price is missing, the current price is used. Volume is the quote side of each swap in USD, shown in the pane below the price. Times are UTC. History file updated " + (gen ? awst(gen.getTime() / 1000) + " UTC" : "—") + (hist.topUpAt ? ", topped up live in this browser" : "") + ".";
   }
 
   // ---------- Range brush ----------
@@ -662,10 +663,10 @@
         detail = fmtNum(r.ds, 2) + " DEEPSTATE + " + fmtNum(r.quote, r.quote < 0.001 ? 8 : 4) + " " + quoteName(r.pool) + (usd != null ? " · ≈ " + fmtUsd(usd) + " at current prices" : "");
       }
       return '<div class="feed-row ' + cls + '"><span class="feed-ico">' + icon + '</span><div class="feed-main"><div class="feed-title">' + esc(title) + '</div><div class="feed-detail muted">' + esc(detail) + '</div></div>' +
-        '<div class="feed-time"><span title="' + awst(r.t) + ' AWST">' + ago(r.t) + '</span><a class="ext" target="_blank" rel="noopener" href="' + txUrl(r.tx) + '">tx ' + esc(r.tx.slice(0, 6)) + "</a></div></div>";
+        '<div class="feed-time"><span title="' + awst(r.t) + ' UTC">' + ago(r.t) + '</span><a class="ext" target="_blank" rel="noopener" href="' + txUrl(r.tx) + '">tx ' + esc(r.tx.slice(0, 6)) + "</a></div></div>";
     }).join("") || '<p class="muted">No recent activity found.</p>';
     const st = document.getElementById("feedStatus");
-    if (st) st.textContent = "Swaps and liquidity changes · newest first · updated " + awst(Date.now() / 1000) + " AWST";
+    if (st) st.textContent = "Swaps and liquidity changes · newest first · updated " + awst(Date.now() / 1000) + " UTC";
   }
 
   // ---------- Supply / burn timeline ----------
@@ -692,7 +693,7 @@
       ] },
       options: {
         responsive: true, maintainAspectRatio: false, animation: reduced ? false : { duration: 500 },
-        plugins: { legend: { display: false }, tooltip: { callbacks: { title: (it) => awst(it[0].parsed.x / 1000) + " AWST", label: (c) => c.raw.burn ? "Burn " + fmtNum(c.raw.burn.amount, 2) + " · supply " + fmtNum(c.parsed.y, 2) : "Supply " + fmtNum(c.parsed.y, 2) } }, ...zoomOpts("x") },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { title: (it) => awst(it[0].parsed.x / 1000) + " UTC", label: (c) => c.raw.burn ? "Burn " + fmtNum(c.raw.burn.amount, 2) + " · supply " + fmtNum(c.parsed.y, 2) : "Supply " + fmtNum(c.parsed.y, 2) } }, ...zoomOpts("x") },
         scales: {
           x: { type: "linear", ticks: { color: "#8b97ad", maxTicksLimit: 6, callback: (v) => awst(v / 1000).slice(0, 5) }, grid: { color: "#1b2436" } },
           y: { ticks: { color: "#8b97ad", callback: (v) => fmtNum(v, 0) }, grid: { color: "#1b2436" } },
@@ -700,7 +701,7 @@
       },
     });
     const burned = burns.reduce((a, b) => a + b.amount, 0);
-    document.getElementById("burnList").innerHTML = burns.slice().reverse().map((b) => '<div class="burn-row"><span class="burn-amt">−' + fmtNum(b.amount, 2) + ' DEEPSTATE</span><span class="muted">' + awst(b.t) + ' AWST</span><a class="ext" target="_blank" rel="noopener" href="' + txUrl(b.tx) + '">tx ' + esc(b.tx.slice(0, 6)) + "</a></div>").join("");
+    document.getElementById("burnList").innerHTML = burns.slice().reverse().map((b) => '<div class="burn-row"><span class="burn-amt">−' + fmtNum(b.amount, 2) + ' DEEPSTATE</span><span class="muted">' + awst(b.t) + ' UTC</span><a class="ext" target="_blank" rel="noopener" href="' + txUrl(b.tx) + '">tx ' + esc(b.tx.slice(0, 6)) + "</a></div>").join("");
     const complete = current != null && Math.abs(max - burned - current) < 0.01;
     const cov = hist.coverage && hist.coverage.TOKEN;
     document.getElementById("supplyNote").textContent = burns.length + " burn" + (burns.length === 1 ? "" : "s") + " found, " + fmtNum(burned, 2) + " DEEPSTATE in total. " +

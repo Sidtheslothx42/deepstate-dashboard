@@ -13,7 +13,9 @@
   function awst(iso) {
     if (!iso) return "—";
     const d = new Date(iso);
-    return new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Perth", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(d) + " AWST";
+    const p = (n) => String(n).padStart(2, "0");
+    const mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()];
+    return p(d.getUTCDate()) + " " + mon + " " + d.getUTCFullYear() + " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + ":" + p(d.getUTCSeconds()) + " UTC";
   }
 
   function shortAddr(a) { return a.slice(0, 12) + "…" + a.slice(-6); }
