@@ -34,6 +34,7 @@
       outFee: Number(raw.out_fee),
       amp: Number(raw.amp),
       gamma: Number(raw.gamma),
+      feeGamma: Number(raw.fee_gamma),
     };
   }
 
@@ -97,7 +98,133 @@
     return (reserveOut * inAfterFee) / (reserveIn + inAfterFee);
   }
 
-  const api = { fromBase, assetKey, splitReserves, decodePclParams, deepstateInQuote, lunaUsdFromPriceScale, quoteUsd, poolTvlUsd, buyCostPct, sellCostPct, spreadPct, weightedPrice, constantProductOut };
+
+  // ---- Astroport concentrated-liquidity (PCL) swap math, ported from the pool contract ----
+  // Float64 port of newton_d / newton_y / fee. Checked against on-chain simulations on
+  // 2026-12-28: within 0.01% for trades above dust size. xs = human balances [asset0, asset1].
+  function pclF(d, x, a, gamma) {
+    const mul = x[0] * x[1], d2 = d * d, prod = mul * 4;
+    const k = a * gamma * gamma * prod / (((gamma + 1 - prod / d2) ** 2) * d2);
+    return d * (x[0] + x[1]) * k + mul - k * d2 - d2 / 4;
+  }
+  function pclDfDd(d, x, a, gamma) {
+    const ag2 = a * gamma * gamma, g1 = gamma + 1, dn = d * d;
+    const prod = x[0] * x[1] * 4, k0 = prod / dn, k0p = -2 * prod, g1k = g1 - k0;
+    const k = ag2 * k0 / ((g1 - k0) ** 2);
+    const num = 1e36 * ag2 * k0p * (g1 + k0);
+    const den = 1e36 * d ** 3 * g1k * g1k * g1k;
+    const s = x[0] + x[1];
+    return num * d * s / den + k * s - num * dn / den - 2 * k * d - d / 2;
+  }
+  function pclD(x, a, gamma) {
+    let d = 2 * Math.sqrt(x[0] * x[1]);
+    for (let i = 0; i < 255; i++) {
+      const dn = d - pclF(d, x, a, gamma) / pclDfDd(d, x, a, gamma);
+      if (Math.abs(dn - d) <= Math.abs(d) * 1e-14) return dn;
+      d = dn;
+    }
+    return d;
+  }
+  function pclDfDx(d, x, a, gamma, i) {
+    const xr = x[1 - i], d2 = d * d;
+    const k0 = x[0] * x[1] * 4 / d2, g1k = gamma + 1 - k0, g1k2 = g1k * g1k, ag2 = a * gamma * gamma;
+    const k = ag2 * k0 / g1k2;
+    const kx = xr * 4 * ag2 * (gamma + 1 + k0) * 1e36 / (1e36 * d2 * g1k * g1k2);
+    return (kx * (x[0] + x[1]) + k) * d + xr - kx * d2;
+  }
+  function pclY(xs, a, gamma, d, j) {
+    const x = xs.slice();
+    let xi = d * d / (4 * x[1 - j]);
+    x[j] = xi;
+    for (let i = 0; i < 255; i++) {
+      const nx = xi - pclF(d, x, a, gamma) / pclDfDx(d, x, a, gamma, j);
+      if (Math.abs(nx - xi) <= Math.abs(nx) * 1e-14) return nx;
+      xi = nx; x[j] = xi;
+    }
+    return xi;
+  }
+  function pclFee(xp, p) {
+    const s = xp[0] + xp[1];
+    let k = xp[0] * xp[1] * 4 / (s * s);
+    k = p.feeGamma / (p.feeGamma + 1 - k);
+    if (k <= 0.001) k = 0;
+    return k * p.midFee + (1 - k) * p.outFee;
+  }
+  // Swap amt of asset offerInd in pool {xs, p}; returns output of the other asset (human units).
+  function pclSwap(pool, offerInd, amt, scale) {
+    const k = scale || 1;
+    const xs = [pool.xs[0] * k, pool.xs[1] * k];
+    const p = pool.p;
+    const ask = 1 - offerInd;
+    const ixs = [xs[0], xs[1] * p.priceScale];
+    const d = pclD(ixs, p.amp, p.gamma);
+    ixs[offerInd] += offerInd === 1 ? amt * p.priceScale : amt;
+    const newY = pclY(ixs, p.amp, p.gamma, d, ask);
+    let dy = ixs[ask] - newY;
+    ixs[ask] = newY;
+    dy -= pclFee(ixs, p) * dy;
+    if (ask === 1) dy /= p.priceScale;
+    return dy;
+  }
+
+  // ---- Liquidity needed to close the spread ----
+  // Round trip between a target pool and the USDC.inj reference pool, starting from X USD.
+  // buyInTarget: USD -> target quote -> buy DS in target -> sell DS in USDC pool -> USD.
+  // otherwise:   USD -> buy DS in USDC pool -> sell DS in target -> target quote -> USD.
+  // LUNA legs convert through the LUNA/USDC.inj pool; ampLUNA, PAXG and WBTC are valued at their USD price.
+  // The target pool's reserves are scaled by k (price unchanged).
+  var MIN_TRADE = 1e-5; // Astroport PCL minimum offer and return per asset, human units
+  function roundTrip(ctx, target, k, X, buyInTarget) {
+    const R = ctx.ref, T = target.pool, legs = [];
+    let outUsd;
+    if (buyInTarget) {
+      let q;
+      if (target.route === "luna") { q = pclSwap(ctx.lunaUsdc, 1, X); legs.push([X, q]); }
+      else q = X / target.quoteUsd;
+      const ds = pclSwap(T, 1, q, k); legs.push([q, ds]);
+      const u = pclSwap(R, 0, ds); legs.push([ds, u]);
+      outUsd = u;
+    } else {
+      const ds = pclSwap(R, 1, X); legs.push([X, ds]);
+      const q = pclSwap(T, 0, ds, k); legs.push([ds, q]);
+      if (target.route === "luna") { outUsd = pclSwap(ctx.lunaUsdc, 0, q); legs.push([q, outUsd]); }
+      else outUsd = q * target.quoteUsd;
+    }
+    const executable = legs.every((l) => l[0] >= MIN_TRADE && l[1] >= MIN_TRADE);
+    return { gross: outUsd - X, net: outUsd - X - target.gasUsd, executable };
+  }
+  function bestRoundTrip(ctx, target, k) {
+    let best = null;
+    const lo = -5, hi = 5, N = 160;
+    for (const dir of [true, false]) {
+      for (let i = 0; i <= N; i++) {
+        const X = Math.pow(10, lo + (hi - lo) * i / N);
+        let r;
+        try { r = roundTrip(ctx, target, k, X, dir); } catch (e) { continue; }
+        if (!isFinite(r.net) || !r.executable) continue;
+        if (!best || r.net > best.net) best = { net: r.net, gross: r.gross, sizeUsd: X, buyInTarget: dir };
+      }
+    }
+    return best;
+  }
+  // Smallest scale k >= 1 where the best executable round trip nets > 0 after gas.
+  function liquidityNeeded(ctx, target) {
+    const at1 = bestRoundTrip(ctx, target, 1);
+    if (at1 && at1.net > 0) return { status: "already", k: 1, best: at1 };
+    const kMax = 1e8;
+    const atMax = bestRoundTrip(ctx, target, kMax);
+    if (!atMax || atMax.net <= 0) return { status: "unreachable", best: at1, bestDeep: atMax };
+    let lo = 0, hi = 8;
+    for (let i = 0; i < 40; i++) {
+      const m = (lo + hi) / 2;
+      const b = bestRoundTrip(ctx, target, Math.pow(10, m));
+      if (b && b.net > 0) hi = m; else lo = m;
+    }
+    const k = Math.pow(10, hi);
+    return { status: "needed", k, best: at1, bestAtRequired: bestRoundTrip(ctx, target, k) };
+  }
+
+  const api = { pclSwap, roundTrip, bestRoundTrip, liquidityNeeded, MIN_TRADE, fromBase, assetKey, splitReserves, decodePclParams, deepstateInQuote, lunaUsdFromPriceScale, quoteUsd, poolTvlUsd, buyCostPct, sellCostPct, spreadPct, weightedPrice, constantProductOut };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.DS_MATH = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

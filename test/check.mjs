@@ -34,3 +34,5 @@ if (process.argv.includes("--save")) {
   fs.writeFileSync(new URL("../js/snapshot.js", import.meta.url), "// Embedded fallback snapshot, used only if every live query fails.\nwindow.DS_SNAPSHOT = " + JSON.stringify(clean, null, 1) + ";\n");
   console.log("snapshot saved");
 }
+console.log("liquidity", JSON.stringify(model.liquidity, null, 1));
+console.log("health", JSON.stringify(model.health, null, 1));

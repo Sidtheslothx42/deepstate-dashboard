@@ -15,6 +15,11 @@ Live site: https://sidtheslothx42.github.io/deepstate-dashboard/
 - **Validator:** bonded LUNA, rank, commission, uptime gauge (missed blocks over the 10,000-block signing window), jailed status, delegator count, and an estimated APR.
 - **Supply:** current CW20 total supply against the 80,000,000 maximum.
 
+- **Token health:** a 0–100 gauge, the average of four components shown as coloured bars. Price spread scores 100 at or below the 0.52% fee floor and 0 at 5% or more. Depth scores 100 when a $100 buy in the deepest pool costs 1% or less and 0 at 25% or more. Validator scores from uptime (0 at 95% or below, 100 at 100%) and is 0 if jailed. Pool balance is the TVL-weighted share of value on each pool's smaller side, scaled so 50/50 scores 100.
+- **Liquidity needed to close the spread:** for each pool against DEEPSTATE/USDC.inj, the TVL at which the best-size round trip becomes profitable after fees, estimated gas and Astroport's minimum trade size. It scales the pool's reserves evenly, keeping its price, and uses a float64 port of the pools' concentrated-liquidity swap math (checked against on-chain simulations). It shows current TVL, required TVL, shortfall and a progress bar, plus a "Best use of next $X" line. Pools under $10 TVL are tagged dust. This is an estimate.
+- **How you can help:** "Add liquidity" links to each pool's Astroport provide page, a "Delegate to DeepState" link to the validator's Mintscan page, and an arb callout when a round trip is profitable, saying which pool to buy in and which to sell in. Links only; no wallet code.
+- **Verify it yourself:** every address with a copy button and a Mintscan link, plus the GitHub repo and the LCD endpoints used.
+
 If every live query fails, the page falls back to an embedded snapshot and labels it with the snapshot time.
 
 ## USD normalisation
@@ -34,8 +39,8 @@ The code is plain HTML/CSS/JS with no build step, split so wallet and transactio
 |---|---|
 | `config.js` | All addresses, endpoints, trade sizes and signal thresholds in one place. |
 | `js/lcd.js` | Read-only LCD client with endpoint fallback and timeouts (`get`, `smart`, `latestBlock`). |
-| `js/math.js` | Pure pool math and price normalisation (price_scale decoding, USD conversion, TVL, slippage cost, spreads). |
-| `js/data.js` | Data layer: queries pools, simulations, prices and validator stats, and returns one dashboard model. |
+| `js/math.js` | Pure pool math and price normalisation (price_scale decoding, USD conversion, TVL, slippage cost, spreads), the PCL swap-math port, and the liquidity-needed model. |
+| `js/data.js` | Data layer: queries pools, simulations, prices and validator stats, computes liquidity needs and the health score, and returns one dashboard model. |
 | `js/snapshot.js` | Embedded fallback snapshot. |
 | `js/ui.js` | Rendering only (cards, charts, gauges, tables). |
 | `js/app.js` | Wiring: initial load, 30-second refresh, manual refresh. |

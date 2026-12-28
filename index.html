@@ -36,6 +36,14 @@
   </header>
 
   <main>
+    <section class="panel health" id="healthPanel">
+      <div class="health-gauge" id="healthGauge"></div>
+      <div class="health-body">
+        <div class="panel-head"><h2>Token health</h2><span class="muted" id="healthNote">Average of four components, each scored 0–100</span></div>
+        <div id="healthBars" class="health-bars"></div>
+      </div>
+    </section>
+
     <section class="kpis" id="kpis" aria-label="Key figures"></section>
 
     <section class="panel signal" id="signalPanel" aria-live="polite">
@@ -64,6 +72,19 @@
         <div class="chart-wrap short"><canvas id="tvlChart"></canvas></div>
         <div id="depthBars" class="depth-bars"></div>
       </div>
+    </section>
+
+    <section class="panel" id="liquidityPanel">
+      <div class="panel-head"><h2>Liquidity needed to close the spread</h2><span class="muted">Where liquidity helps most · each pool vs DEEPSTATE/USDC.inj</span></div>
+      <div id="bestUse" class="best-use"></div>
+      <div id="liqRows" class="liq-rows"></div>
+      <p class="muted small">Estimate: each pool's reserves are scaled up evenly (its price unchanged) and priced with the pools' own concentrated-liquidity math; "required" is the smallest TVL where the best-size round trip against the USDC.inj pool turns positive after swap fees, estimated gas (0.0075 LUNA per swap) and Astroport's 0.00001 minimum trade size. LUNA routes include the LUNA/USDC.inj swap; ampLUNA, PAXG and WBTC are valued at their USD price with no conversion cost. "Not reachable" means the gap stays below fees and gas at any depth.</p>
+    </section>
+
+    <section class="panel" id="helpPanel">
+      <div class="panel-head"><h2>How you can help</h2><span class="muted">Read-only links · opens Astroport or Mintscan</span></div>
+      <div id="arbCallout"></div>
+      <div id="helpGrid" class="help-grid"></div>
     </section>
 
     <section class="panel">
@@ -95,9 +116,10 @@
       </div>
     </section>
 
-    <section class="panel">
-      <div class="panel-head"><h2>Addresses</h2><span class="muted">verified on phoenix-1</span></div>
-      <div class="table-scroll"><table id="addrTable"></table></div>
+    <section class="panel" id="verifyPanel">
+      <div class="panel-head"><h2>Verify it yourself</h2><span class="muted">Every address, with a copy button and an explorer link</span></div>
+      <div class="table-scroll"><table id="verifyTable"></table></div>
+      <div id="verifyLinks" class="verify-links"></div>
     </section>
 
     <footer class="foot muted small">

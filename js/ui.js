@@ -237,6 +237,137 @@
       rows.map((r) => "<tr><td>" + esc(r[0]) + "</td><td class='mono' style='text-align:left'>" + esc(r[1]) + "</td></tr>").join("") + "</tbody>";
   }
 
+
+  function scoreColor(v) {
+    if (v == null) return "#6b7689";
+    if (v >= 75) return "#2fd18b";
+    if (v >= 45) return "#f2b63d";
+    return "#f0525f";
+  }
+  function fmtUsdSmart(v) {
+    if (v == null || !isFinite(v)) return "Unavailable";
+    if (v !== 0 && Math.abs(v) < 0.01) return "$" + v.toPrecision(2);
+    if (Math.abs(v) < 100) return fmtUsd(v, 2);
+    return fmtUsd(v, 0);
+  }
+
+  function renderHealth(model) {
+    const h = model.health;
+    const g = document.getElementById("healthGauge");
+    if (!h || h.score == null) { g.innerHTML = '<p class="muted">Unavailable</p>'; document.getElementById("healthBars").innerHTML = ""; return; }
+    const col = scoreColor(h.score);
+    const label = h.score >= 75 ? "Healthy" : h.score >= 45 ? "Needs attention" : "Weak";
+    g.innerHTML = '<div class="gauge big-gauge">' + gauge(h.score, col).replace('width="150" height="150"', 'width="150" height="150"') + '<div class="gv"><b>' + Math.round(h.score) + '</b><span>of 100 · ' + label + "</span></div></div>";
+    document.getElementById("healthBars").innerHTML = h.components.map((c) => {
+      const v = c.score;
+      return '<div class="hbar"><div class="hbar-top"><span>' + esc(c.label) + '</span><b style="color:' + scoreColor(v) + '">' + (v == null ? "n/a" : Math.round(v)) + '</b></div>' +
+        '<div class="meter"><span style="width:' + (v == null ? 0 : Math.max(1, v)).toFixed(1) + "%;background:" + scoreColor(v) + '"></span></div>' +
+        '<div class="hbar-detail muted">' + esc(c.detail) + "</div></div>";
+    }).join("");
+  }
+
+  function renderLiquidity(model) {
+    const L = model.liquidity;
+    const rowsEl = document.getElementById("liqRows");
+    const bestEl = document.getElementById("bestUse");
+    if (!L) { rowsEl.innerHTML = '<p class="muted">Estimate unavailable.</p>'; bestEl.innerHTML = ""; return; }
+    const b = L.bestUse;
+    let best = "";
+    if (b) {
+      best = '<div class="best-line"><span class="eyebrow">Best use of next ' + fmtUsdSmart(b.shortfall) + '</span><b>' + esc(b.label) + "</b>" + (b.dust ? ' <span class="tag dust">dust</span>' : "") +
+        '<span class="muted"> · smallest top-up that makes a round trip against DEEPSTATE/USDC.inj profitable' + (b.direction ? " (" + esc(b.direction) + ")" : "") + "</span></div>";
+      if (b.dust) {
+        const nd = L.rows.filter((r) => r.status === "needed" && !r.dust).sort((x, y) => x.shortfall - y.shortfall)[0];
+        if (nd) best += '<div class="best-line sub"><span class="eyebrow">Best non-dust pool</span><b>' + esc(nd.label) + '</b><span class="muted"> · needs about ' + fmtUsdSmart(nd.shortfall) + " more</span></div>";
+      }
+    } else if (L.alreadyArbable && L.alreadyArbable.length) {
+      best = '<div class="best-line"><span class="eyebrow">Best use</span><span class="muted">No pool needs more liquidity to become arb-able.</span></div>';
+    }
+    bestEl.innerHTML = best;
+    rowsEl.innerHTML = L.rows.map((r) => {
+      const dust = r.dust ? ' <span class="tag dust">dust</span>' : "";
+      let status, color, pct, req, short;
+      if (r.status === "reference") { status = "Reference pool"; color = "#4c8dff"; pct = 100; req = "—"; short = "—"; }
+      else if (r.status === "already") { status = "Already arb-able"; color = "#2fd18b"; pct = 100; req = fmtUsdSmart(r.requiredTvl); short = "$0"; }
+      else if (r.status === "needed") {
+        pct = Math.max(0, Math.min(100, r.progress * 100));
+        color = r.progress >= 0.5 ? "#f2b63d" : "#f0525f";
+        status = pct.toFixed(pct < 1 ? 2 : 0) + "% of required";
+        req = fmtUsdSmart(r.requiredTvl); short = fmtUsdSmart(r.shortfall);
+      } else if (r.status === "unreachable") { status = "Not reachable by liquidity alone"; color = "#6b7689"; pct = 0; req = "Not reachable"; short = "—"; }
+      else { status = "Unavailable"; color = "#6b7689"; pct = 0; req = "Unavailable"; short = "—"; }
+      return '<div class="liq-row"><div class="liq-name">' + esc(r.label) + dust + '<div class="muted small">' + esc(status) + "</div></div>" +
+        '<div class="liq-bar"><div class="meter tall"><span style="width:' + pct.toFixed(2) + "%;background:" + color + '"></span></div></div>' +
+        '<div class="liq-num"><span class="muted">Now</span><b>' + fmtUsdSmart(r.currentTvl) + "</b></div>" +
+        '<div class="liq-num"><span class="muted">Required</span><b>' + req + "</b></div>" +
+        '<div class="liq-num"><span class="muted">Shortfall</span><b>' + short + "</b></div></div>";
+    }).join("");
+  }
+
+  function renderHelp(model) {
+    const c = root.DS_CONFIG;
+    const L = model.liquidity;
+    const byKey = {};
+    if (L) L.rows.forEach((r) => (byKey[r.key] = r));
+    document.getElementById("helpGrid").innerHTML = model.pools.map((p) => {
+      const r = byKey[p.key];
+      let hint = "";
+      if (r && r.status === "needed") hint = "Needs about " + fmtUsdSmart(r.shortfall) + " more to make arbs profitable";
+      else if (r && r.status === "already") hint = "Already arb-able against USDC.inj";
+      else if (r && r.status === "unreachable") hint = "Gap stays below fees at any depth";
+      else if (r && r.status === "reference") hint = "Reference pool · holds most liquidity";
+      return '<div class="help-card"><div class="help-title">' + esc(p.label) + (r && r.dust ? ' <span class="tag dust">dust</span>' : "") + "</div>" +
+        '<div class="muted small">' + fmtUsdSmart(p.tvlUsd) + " TVL" + (hint ? " · " + esc(hint) : "") + "</div>" +
+        '<a class="btn link-btn" target="_blank" rel="noopener" href="' + c.links.astroportProvide + p.address + '/provide">Add liquidity</a></div>';
+    }).join("") +
+      '<div class="help-card"><div class="help-title">DeepState validator</div><div class="muted small">' + (model.validator && model.validator.tokensLuna != null ? fmtNum(model.validator.tokensLuna, 0) + " LUNA bonded" : "Staking") + " · opens Mintscan, connect a wallet there to delegate</div>" +
+      '<a class="btn link-btn" target="_blank" rel="noopener" href="' + c.links.mintscanValidator + c.validator.operator + '">Delegate to DeepState</a></div>';
+
+    const callouts = [];
+    if (model.signal && model.signal.level === "green" && model.headline) {
+      callouts.push("Signal is green: buy DEEPSTATE in " + model.headline.low.label + ", sell in " + model.headline.high.label + ".");
+    }
+    if (L && L.alreadyArbable) {
+      for (const a of L.alreadyArbable) {
+        callouts.push("Arb opportunity: " + a.direction + ". Best simulated size about " + fmtUsdSmart(a.sizeUsd) + ", net about " + fmtUsdSmart(a.netUsd) + " after fees and estimated gas.");
+      }
+    }
+    document.getElementById("arbCallout").innerHTML = callouts.length ? callouts.map((t) => '<div class="callout-arb"><span class="dot green"></span>' + esc(t) + "</div>").join("") : "";
+  }
+
+  function renderVerify(model) {
+    const c = root.DS_CONFIG;
+    const rows = [["DEEPSTATE token (CW20)", c.token.contract, c.links.mintscanAddress + c.token.contract]]
+      .concat(c.pools.map((p) => [p.label + " pool", p.address, c.links.mintscanAddress + p.address]))
+      .concat([
+        ["LUNA/USDC.inj reference pool", c.lunaUsdcPool, c.links.mintscanAddress + c.lunaUsdcPool],
+        ["Eris hub (ampLUNA rate)", c.erisHub, c.links.mintscanAddress + c.erisHub],
+        ["Astroport factory", c.astroportFactory, c.links.mintscanAddress + c.astroportFactory],
+        ["DeepState validator", c.validator.operator, c.links.mintscanValidator + c.validator.operator],
+      ]);
+    document.getElementById("verifyTable").innerHTML = "<thead><tr><th>Item</th><th style='text-align:left'>Address</th><th></th><th></th></tr></thead><tbody>" +
+      rows.map((r) => "<tr><td>" + esc(r[0]) + "</td><td class='mono' style='text-align:left'>" + esc(r[1]) + "</td>" +
+        "<td><button type='button' class='btn small-btn copy-btn' data-copy='" + esc(r[1]) + "'>Copy</button></td>" +
+        "<td><a class='ext' target='_blank' rel='noopener' href='" + esc(r[2]) + "'>Mintscan</a></td></tr>").join("") + "</tbody>";
+    document.getElementById("verifyLinks").innerHTML =
+      '<span>Source code: <a class="ext" target="_blank" rel="noopener" href="' + c.links.repo + '">GitHub repo</a></span>' +
+      "<span>LCD endpoints: " + c.lcds.map((u) => '<a class="ext" target="_blank" rel="noopener" href="' + u + '/cosmos/base/tendermint/v1beta1/blocks/latest">' + u.replace("https://", "") + "</a>").join(" · ") + "</span>" +
+      "<span>Prices: CoinGecko (WBTC, PAXG), Astroport LUNA/USDC.inj pool (LUNA), Eris hub (ampLUNA)</span>";
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(".copy-btn");
+    if (!b) return;
+    const text = b.dataset.copy;
+    const done = () => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => {});
+    else {
+      const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+  });
+
   function render(model, error) {
     lastModel = model;
     setStatus(model, error);
@@ -250,7 +381,10 @@
     renderSlippage(model);
     renderValidator(model);
     renderSupply(model);
-    renderAddresses();
+    renderHealth(model);
+    renderLiquidity(model);
+    renderHelp(model);
+    renderVerify(model);
   }
 
   document.addEventListener("click", (e) => {

@@ -134,3 +134,41 @@ td.mono, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fo
   .validator { grid-template-columns: 1fr; }
   .meta-lines { text-align: left; }
 }
+
+.health { display: grid; grid-template-columns: 170px 1fr; gap: 22px; align-items: center; }
+.health-gauge { display: flex; justify-content: center; }
+.health-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.hbar-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+.hbar-detail { font-size: 11.5px; margin-top: 5px; line-height: 1.35; }
+.best-use { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.best-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; background: var(--card2); border: 1px solid var(--line); border-left: 3px solid var(--crimson); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+.best-line.sub { border-left-color: var(--blue); }
+.best-line .eyebrow { margin: 0; }
+.liq-rows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.liq-row { display: grid; grid-template-columns: 220px 1fr 110px 120px 110px; gap: 14px; align-items: center; }
+.liq-name { font-size: 13.5px; font-weight: 600; }
+.liq-num { display: flex; flex-direction: column; text-align: right; font-variant-numeric: tabular-nums; }
+.liq-num span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.liq-num b { font-size: 14px; }
+.meter.tall { height: 12px; border-radius: 6px; }
+.meter.tall > span { border-radius: 6px; }
+.tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; vertical-align: 1px; }
+.tag.dust { color: var(--amber); border: 1px solid rgba(242, 182, 61, 0.45); background: rgba(242, 182, 61, 0.08); }
+.help-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.help-card { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.help-title { font-weight: 600; font-size: 13.5px; }
+.link-btn { text-decoration: none; margin-top: 4px; display: inline-block; }
+.link-btn:hover { border-color: var(--crimson); }
+.callout-arb { display: flex; align-items: center; gap: 4px; background: rgba(47, 209, 139, 0.08); border: 1px solid rgba(47, 209, 139, 0.35); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: 13.5px; }
+.small-btn { padding: 3px 9px; font-size: 12px; }
+.ext { color: var(--blue); text-decoration: none; font-size: 12.5px; }
+.ext:hover { text-decoration: underline; }
+.verify-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 1100px) { .health-bars { grid-template-columns: repeat(2, 1fr); } .help-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px) {
+  .health { grid-template-columns: 1fr; }
+  .liq-row { grid-template-columns: 1fr 1fr 1fr; }
+  .liq-name { grid-column: 1 / -1; }
+  .liq-bar { grid-column: 1 / -1; }
+  .help-grid { grid-template-columns: 1fr; }
+}

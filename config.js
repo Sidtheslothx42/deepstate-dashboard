@@ -56,7 +56,23 @@
       wideSpreadPct: 3.0,     // at or above this, a gap is flagged as wide / risky
       thinPoolUsd: 50,        // pools below this TVL are treated as thin
       minTradableTvlUsd: 1,   // pools below this are shown but left out of the headline spread
+      dustTvlUsd: 10,         // pools below this TVL get a "dust" tag
       gasLunaPerSwap: 0.0075, // estimate; a 3-swap arb cycle is ~0.0225 LUNA
+    },
+
+    // Token health score components (each 0-100, overall = simple average).
+    health: {
+      spreadZeroPct: 5,   // headline spread at which the spread component scores 0
+      slipFullPct: 1,     // $100-buy cost at or below which depth scores 100
+      slipZeroPct: 25,    // $100-buy cost at which depth scores 0
+      uptimeZeroPct: 95,  // validator uptime at which the validator component scores 0
+    },
+
+    links: {
+      astroportProvide: "https://app.astroport.fi/pools/",  // + pool address + "/provide"
+      mintscanAddress: "https://www.mintscan.io/terra/address/",
+      mintscanValidator: "https://www.mintscan.io/terra/validators/",
+      repo: "https://github.com/Sidtheslothx42/deepstate-dashboard",
     },
   };
 

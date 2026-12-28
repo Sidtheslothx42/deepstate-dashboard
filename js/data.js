@@ -218,6 +218,9 @@
       marketCapUsd: supply != null && refPrice != null ? supply * refPrice : null,
       validator: validator.ok ? validator.value : null,
     };
+    model.lunaUsdcPoolState = null;
+    try { model.liquidity = computeLiquidityNeeds(cfg, pools, poolReads, lunaRef, lunaUsd); } catch (e) { model.liquidity = null; }
+    model.health = computeHealth(cfg, model);
     model.signal = classify(model);
     return model;
   }
@@ -290,6 +293,91 @@
       return { level: "amber", label: "Marginal", detail: "Gap of " + h.pct.toFixed(2) + "% is above the " + s.feeFloorPct + "% fee floor, but simulated round trips" + (net != null ? " net $" + net.toFixed(4) : "") + " do not beat fees and gas." };
     }
     return { level: "grey", label: "No opportunity", detail: "Gap of " + h.pct.toFixed(2) + "% is within the " + s.feeFloorPct + "% fee floor." };
+  }
+
+
+  // ---- Liquidity needed to close the spread (estimate) ----
+  function pclPoolOf(read, dec0, dec1) {
+    const a = read.pool.assets;
+    return { xs: [Number(a[0].amount) / Math.pow(10, dec0), Number(a[1].amount) / Math.pow(10, dec1)], p: read.params };
+  }
+
+  function computeLiquidityNeeds(cfg, pools, poolReads, lunaRef, lunaUsd) {
+    if (!lunaRef.ok || lunaUsd == null) return null;
+    const refIdx = cfg.pools.findIndex((p) => p.key === "USDC");
+    if (refIdx < 0 || !poolReads[refIdx].ok) return null;
+    const ctx = {
+      ref: pclPoolOf(poolReads[refIdx].value, 6, cfg.assets.USDC.decimals),
+      lunaUsdc: pclPoolOf(lunaRef.value, 6, 6),
+    };
+    const gasPerSwap = cfg.signals.gasLunaPerSwap * lunaUsd;
+    const rows = [];
+    for (let i = 0; i < cfg.pools.length; i++) {
+      const p = pools[i];
+      const row = { key: p.key, label: p.label, quote: p.quote, address: p.address, currentTvl: p.tvlUsd == null ? null : p.tvlUsd, dust: p.tvlUsd != null && p.tvlUsd < cfg.signals.dustTvlUsd };
+      if (p.key === "USDC") { row.status = "reference"; rows.push(row); continue; }
+      if (!poolReads[i].ok || p.tvlUsd == null || p.quoteUsd == null) { row.status = "unavailable"; rows.push(row); continue; }
+      const asset = cfg.assets[p.quote];
+      const target = {
+        pool: pclPoolOf(poolReads[i].value, cfg.token.decimals, asset.decimals),
+        quoteUsd: p.quoteUsd,
+        route: p.key === "LUNA" ? "luna" : "usd",
+        gasUsd: (p.key === "LUNA" ? 3 : 2) * gasPerSwap,
+      };
+      let res;
+      try { res = M().liquidityNeeded(ctx, target); } catch (e) { res = { status: "unavailable" }; }
+      row.status = res.status;
+      row.bestNowNetUsd = res.best ? res.best.net : null;
+      if (res.status === "already") {
+        row.requiredTvl = p.tvlUsd; row.shortfall = 0; row.progress = 1;
+        row.direction = res.best.buyInTarget ? "Buy DEEPSTATE in " + p.label + ", sell in DEEPSTATE/USDC.inj" : "Buy DEEPSTATE in DEEPSTATE/USDC.inj, sell in " + p.label;
+        row.bestSizeUsd = res.best.sizeUsd; row.bestNetUsd = res.best.net;
+      } else if (res.status === "needed") {
+        row.requiredTvl = p.tvlUsd * res.k; row.shortfall = row.requiredTvl - p.tvlUsd; row.progress = 1 / res.k;
+        const b = res.bestAtRequired;
+        if (b) row.direction = b.buyInTarget ? "Buy DEEPSTATE in " + p.label + ", sell in DEEPSTATE/USDC.inj" : "Buy DEEPSTATE in DEEPSTATE/USDC.inj, sell in " + p.label;
+      } else if (res.status === "unreachable") {
+        row.requiredTvl = null; row.shortfall = null; row.progress = 0;
+      }
+      rows.push(row);
+    }
+    const candidates = rows.filter((r) => r.status === "needed" && r.shortfall != null);
+    candidates.sort((a, b) => a.shortfall - b.shortfall);
+    const already = rows.filter((r) => r.status === "already");
+    return { reference: "DEEPSTATE/USDC.inj", rows, bestUse: candidates[0] || null, alreadyArbable: already.map((r) => ({ key: r.key, label: r.label, direction: r.direction, sizeUsd: r.bestSizeUsd, netUsd: r.bestNetUsd })) };
+  }
+
+  // ---- Token health score (0-100) ----
+  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+  function computeHealth(cfg, model) {
+    const h = cfg.health;
+    const comps = [];
+    // 1. Spread: headline spread vs the fee floor; 0 at or above spreadZeroPct.
+    const sp = model.headline ? model.headline.pct : null;
+    comps.push({ key: "spread", label: "Price spread", score: sp == null ? null : 100 * clamp01((h.spreadZeroPct - sp) / (h.spreadZeroPct - cfg.signals.feeFloorPct)), detail: sp == null ? "Unavailable" : "Headline spread " + sp.toFixed(2) + "% (full marks at or below " + cfg.signals.feeFloorPct + "%, zero at " + h.spreadZeroPct + "%)" });
+    // 2. Depth: cost of a $100 buy in the deepest pool.
+    const deep = model.pools.filter((p) => p.tvlUsd != null).sort((a, b) => b.tvlUsd - a.tvlUsd)[0];
+    const slip = deep && deep.slippage ? (deep.slippage.find((s) => s.usd === 100) || {}).buyPct : null;
+    comps.push({ key: "depth", label: "Depth", score: slip == null ? null : 100 * clamp01((h.slipZeroPct - slip) / (h.slipZeroPct - h.slipFullPct)), detail: slip == null ? "Unavailable" : "$100 buy in " + deep.label + " costs " + slip.toFixed(2) + "% (full marks at or below " + h.slipFullPct + "%, zero at " + h.slipZeroPct + "%)" });
+    // 3. Validator: uptime; 0 if jailed.
+    const v = model.validator;
+    let vs = null, vd = "Unavailable";
+    if (v && v.jailed) { vs = 0; vd = "Validator is jailed"; }
+    else if (v && v.uptimePct != null) { vs = 100 * clamp01((v.uptimePct - h.uptimeZeroPct) / (100 - h.uptimeZeroPct)); vd = "Uptime " + v.uptimePct.toFixed(2) + "%, not jailed"; }
+    comps.push({ key: "validator", label: "Validator", score: vs, detail: vd });
+    // 4. Pool balance: TVL-weighted share of each pool's value held on its smaller side (50% = perfectly balanced).
+    let wsum = 0, bsum = 0;
+    for (const p of model.pools) {
+      if (p.tvlUsd == null || !(p.tvlUsd > 0) || p.priceUsd == null || p.quoteUsd == null) continue;
+      const a = p.deepstate * p.priceUsd, b = p.quoteAmount * p.quoteUsd;
+      const smaller = Math.min(a, b) / (a + b);
+      wsum += p.tvlUsd; bsum += p.tvlUsd * smaller;
+    }
+    const bal = wsum > 0 ? bsum / wsum : null;
+    comps.push({ key: "balance", label: "Pool balance", score: bal == null ? null : 100 * clamp01(bal / 0.5), detail: bal == null ? "Unavailable" : "Smaller side holds " + (bal * 100).toFixed(1) + "% of pool value on average (50% = balanced)" });
+    const avail = comps.filter((c) => c.score != null);
+    const score = avail.length ? avail.reduce((s, c) => s + c.score, 0) / avail.length : null;
+    return { score, components: comps, missing: comps.length - avail.length };
   }
 
   const api = { loadModel, classify, readPool, externalPrices };
