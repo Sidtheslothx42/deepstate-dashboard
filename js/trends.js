@@ -24,7 +24,7 @@
   }
 
   function points() {
-    const pts = (data && data.points) || [];
+    const pts = ((data && data.points) || []).filter((p) => p.score != null);
     if (!pts.length || range === "all") return pts;
     const last = pts[pts.length - 1].t;
     const span = range === "30d" ? 30 * 86400 : 7 * 86400;
@@ -36,7 +36,7 @@
     const stats = document.getElementById("trendStats");
     const cv = document.getElementById("trendChart");
     if (!cv) return;
-    const all = (data && data.points) || [];
+    const all = ((data && data.points) || []).filter((p) => p.score != null);
     if (note) {
       if (!all.length) note.textContent = "Collecting: the first snapshot is written by the next 30-minute history update.";
       else {
@@ -57,7 +57,7 @@
     }
     if (!root.Chart) return;
     const pts = points();
-    const allPts = (data && data.points) || [];
+    const allPts = ((data && data.points) || []).filter((p) => p.score != null);
     const lastT = allPts.length ? allPts[allPts.length - 1].t * 1000 : Date.now();
     const spanMs = range === "all" ? Math.max(86400000, allPts.length ? (allPts[allPts.length - 1].t - allPts[0].t) * 1000 * 1.1 : 0) : (range === "30d" ? 30 : 7) * 86400000;
     const xMax = lastT + spanMs * 0.02, xMin = xMax - spanMs * 1.02;

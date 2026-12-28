@@ -126,10 +126,22 @@
     if (!cv || !root.Chart) return;
     const st = state.val;
     const M = VAL[st.metric];
-    const all = ((metrics && metrics.points) || []).filter((p) => p.val && p.val[st.metric] != null).map((p) => ({ t: p.t, y: p.val[st.metric] }));
+    const all = ((metrics && metrics.points) || []).filter((p) => p.val && p.val[st.metric] != null).map((p) => ({ t: p.t, y: p.val[st.metric], src: p.src === "backfill" ? "backfill" : "live" }));
     const note = document.getElementById("valTrendNote");
-    const firstVal = ((metrics && metrics.points) || []).find((p) => p.val);
-    if (note) note.textContent = firstVal ? "Collecting since " + utc(firstVal.t, false) + " UTC · " + all.length + (all.length === 1 ? " snapshot" : " snapshots") + " · one every 30 minutes, kept for about 90 days" : "Collecting: validator snapshots start with the next 30-minute history update.";
+    const ptsAll = (metrics && metrics.points) || [];
+    const back = ptsAll.filter((p) => p.src === "backfill" && p.val);
+    const live = ptsAll.filter((p) => p.src !== "backfill" && p.val);
+    if (note) {
+      if (back.length) {
+        const uptimeBit = st.metric === "uptime"
+          ? " Uptime history is not available before the live snapshots" + (live.length ? " (from " + utc(live[0].t, false) + " UTC)" : "") + ", so earlier uptime is not shown."
+          : " Uptime history is not available before the live snapshots.";
+        note.textContent = "Daily archive backfill " + utc(back[0].t, false) + " to " + utc(back[back.length - 1].t, false) + " UTC (" + back.length + " days), then " + live.length + " live snapshot" + (live.length === 1 ? "" : "s") + ". Backfilled points are the lighter markers." + uptimeBit;
+      } else {
+        const firstVal = ptsAll.find((p) => p.val);
+        note.textContent = firstVal ? "Collecting since " + utc(firstVal.t, false) + " UTC · " + all.length + (all.length === 1 ? " snapshot" : " snapshots") + " · one every 30 minutes, kept for about 90 days" : "Collecting: validator snapshots start with the next 30-minute history update.";
+      }
+    }
     const start = rangeStart(st.range, all);
     const pts = start == null ? all : all.filter((p) => p.t * 1000 >= start);
     if (charts.val) charts.val.destroy();
@@ -137,12 +149,12 @@
     const spanMs = st.range === "all" ? Math.max(86400000, all.length ? (all[all.length - 1].t - all[0].t) * 1000 * 1.1 : 0) : (st.range === "30d" ? 30 : 7) * 86400000;
     charts.val = new root.Chart(cv, {
       type: "line",
-      data: { datasets: [{ label: M.label, data: pts.map((p) => ({ x: p.t * 1000, y: p.y })), borderColor: M.color, backgroundColor: M.color, borderWidth: 2, pointRadius: pts.length < 60 ? 3 : 0, tension: 0.2 }] },
+      data: { datasets: [{ label: M.label, data: pts.map((p) => ({ x: p.t * 1000, y: p.y, src: p.src })), borderColor: M.color, backgroundColor: pts.map((p) => p.src === "backfill" ? "#d7dde8" : M.color), pointBorderColor: pts.map((p) => p.src === "backfill" ? "#d7dde8" : M.color), borderWidth: 2, pointRadius: pts.length < 120 ? 3 : 0, tension: 0.2, segment: { borderDash: (ctx) => (pts[ctx.p0DataIndex] && pts[ctx.p0DataIndex].src === "backfill" ? [5, 4] : undefined) } }] },
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
         plugins: {
           legend: { display: false },
-          tooltip: { callbacks: { title: (it) => utc(it[0].parsed.x / 1000, true), label: (c) => M.label + ": " + M.fmt(c.parsed.y) } },
+          tooltip: { callbacks: { title: (it) => utc(it[0].parsed.x / 1000, true), label: (c) => M.label + ": " + M.fmt(c.parsed.y) + (c.raw && c.raw.src === "backfill" ? " · backfilled" : " · live snapshot") } },
           ...zoom((({ chart }) => { st.view = { min: chart.scales.x.min, max: chart.scales.x.max }; })),
         },
         scales: {
