@@ -6,19 +6,19 @@ Live site: https://sidtheslothx42.github.io/deepstate-dashboard/
 
 ## What it shows
 
-- **Key figures:** TVL-weighted DEEPSTATE price in USD (with a small trend line built from readings stored in your browser), LUNA price, total liquidity across the five pools, headline spread, and the DeepState validator's voting power and rank.
-- **Opportunity signal:** green when a simulated round trip between the cheapest and dearest pools is profitable after fees and estimated gas; amber when the spread is above the 0.52% fee floor (two swaps at the 0.26% mid fee) but not profitable after costs; red when the spread is 3% or wider and not executable; grey when the spread is within the fee floor. Pools under $1 TVL are left out of the headline spread.
-- **Price by pool:** each pool's Astroport concentrated-liquidity internal price (`price_scale`), normalised to USD.
+- **Key figures:** TVL-weighted DEEPSTATE price in USD (with a small trend line built from readings stored in the viewer's browser), LUNA price, total liquidity across the five pools, headline spread, and the DeepState validator's voting power and rank.
+- **Opportunity signal:** uses traded prices (the marginal price a small swap gets in each pool, before fees), the same basis as the liquidity panel. Every pair of pools is checked in both directions, with swap fees, estimated gas (0.0075 LUNA per swap), Astroport's 0.00001 minimum trade size, and LUNA routes through the LUNA/USDC.inj pool. Green when at least one route is profitable after costs (the best route is shown); amber when a traded-price gap beats swap fees but no route is profitable after gas; red when the traded-price gap between tradable pools is 3% or wider and not executable; grey when the gap is within the 0.52% fee floor and no route beats fees. Pools under $1 TVL are left out of the headline gap. The internal price (`price_scale`) gap is shown as secondary information. These thresholds are printed on the page.
+- **Price by pool:** each pool's traded price in USD, with the internal price (`price_scale`) shown underneath.
 - **Pool depth:** TVL bars (log scale) and stacked reserve bars showing the DEEPSTATE side and the quote side.
-- **Spread matrix:** every pool against every other pool, colour-coded with the same thresholds.
+- **Spread matrix:** traded-price gaps between every pair of pools, colour-coded with the same rules as the signal.
 - **Slippage:** cost of $100, $1k and $10k buys and sells versus the pool's internal price, from on-chain swap simulation (fees and price impact included). "n/a" means the pool cannot fill that trade.
 - **Validator:** bonded LUNA, rank, commission, uptime gauge (missed blocks over the 10,000-block signing window), jailed status, delegator count, and an estimated APR.
 - **Supply:** current CW20 total supply against the 80,000,000 maximum.
 
 - **Token health:** a 0–100 gauge, the average of four components shown as coloured bars. Price spread scores 100 at or below the 0.52% fee floor and 0 at 5% or more. Depth scores 100 when a $100 buy in the deepest pool costs 1% or less and 0 at 25% or more. Validator scores from uptime (0 at 95% or below, 100 at 100%) and is 0 if jailed. Pool balance is the TVL-weighted share of value on each pool's smaller side, scaled so 50/50 scores 100.
 - **Liquidity needed to close the spread:** for each pool against DEEPSTATE/USDC.inj, the TVL at which the best-size round trip becomes profitable after fees, estimated gas and Astroport's minimum trade size. It scales the pool's reserves evenly, keeping its price, and uses a float64 port of the pools' concentrated-liquidity swap math (checked against on-chain simulations). It shows current TVL, required TVL, shortfall and a progress bar, plus a "Best use of next $X" line. Pools under $10 TVL are tagged dust. This is an estimate.
-- **How you can help:** "Add liquidity" links to each pool's Astroport provide page, a "Delegate to DeepState" link to the validator's Mintscan page, and an arb callout when a round trip is profitable, saying which pool to buy in and which to sell in. Links only; no wallet code.
-- **Verify it yourself:** every address with a copy button and a Mintscan link, plus the GitHub repo and the LCD endpoints used.
+- **How you can help:** three tabs, "New to DEEPSTATE", "Hold DEEPSTATE" and "Provide liquidity". The choice is saved in the viewer's browser only (localStorage). No wallet connection and no address input. New visitors see what the token is, how to verify it, delegating LUNA to the validator, and which pool gives the lowest slippage for a buy. Holders see which pool gives the best price to buy or sell for $10 and $100, plus slippage warnings. Liquidity providers see where extra liquidity helps most, with links to each pool's Astroport provide page. A callout lists profitable routes when the signal is green.
+- **Verify it yourself:** the public infrastructure addresses only (token contract, pool contracts, price-source contracts, Astroport factory, validator), each with a copy button and a Mintscan link, plus the GitHub repo and the LCD endpoints used.
 
 If every live query fails, the page falls back to an embedded snapshot and labels it with the snapshot time.
 
@@ -39,8 +39,8 @@ The code is plain HTML/CSS/JS with no build step, split so wallet and transactio
 |---|---|
 | `config.js` | All addresses, endpoints, trade sizes and signal thresholds in one place. |
 | `js/lcd.js` | Read-only LCD client with endpoint fallback and timeouts (`get`, `smart`, `latestBlock`). |
-| `js/math.js` | Pure pool math and price normalisation (price_scale decoding, USD conversion, TVL, slippage cost, spreads), the PCL swap-math port, and the liquidity-needed model. |
-| `js/data.js` | Data layer: queries pools, simulations, prices and validator stats, computes liquidity needs and the health score, and returns one dashboard model. |
+| `js/math.js` | Pure pool math and price normalisation (price_scale decoding, USD conversion, TVL, slippage cost, spreads), the PCL swap-math port, round trips between any two pools, and the liquidity-needed model. |
+| `js/data.js` | Data layer: queries pools, simulations, prices and validator stats, computes traded-price routes, the signal, liquidity needs and the health score, and returns one dashboard model. |
 | `js/snapshot.js` | Embedded fallback snapshot. |
 | `js/ui.js` | Rendering only (cards, charts, gauges, tables). |
 | `js/app.js` | Wiring: initial load, 30-second refresh, manual refresh. |
@@ -68,4 +68,4 @@ node test/check.mjs          # checks the data logic against the live chain
 node test/check.mjs --save   # also refreshes js/snapshot.js
 ```
 
-Read-only: the site never connects a wallet or sends transactions.
+Read-only: the site never connects a wallet, never asks for an address, and never sends transactions. It lists only public infrastructure addresses, no personal wallets.

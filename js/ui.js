@@ -50,7 +50,7 @@
       { label: "DEEPSTATE price", value: fmtPrice(model.refPrice), detail: "TVL-weighted across pools" + (change != null ? " · " + (change >= 0 ? "+" : "") + change.toFixed(2) + "% since first reading in this browser" : " · trend builds as readings accrue"), accent: "#e5484d", spark: true },
       { label: "LUNA price", value: model.lunaUsd != null ? fmtUsd(model.lunaUsd, 5) : "Unavailable", detail: model.lunaUsdSource || "", accent: "#4c8dff" },
       { label: "Total liquidity", value: fmtUsd(model.totalTvl), detail: model.pools.filter((p) => p.tvlUsd != null).length + " of 5 pools priced", accent: "#38d1d6" },
-      { label: "Headline spread", value: h ? fmtPct(h.pct) : "Unavailable", detail: h ? h.low.label + " → " + h.high.label : "Pools under $1 TVL excluded", accent: h ? ({ green: "#2fd18b", amber: "#f2b63d", red: "#f0525f", grey: "#6b7689" }[model.signal.level]) : "#6b7689" },
+      { label: "Headline spread", value: h ? fmtPct(h.pct) : "Unavailable", detail: h ? "Traded prices · " + h.low.label + " → " + h.high.label + (model.internalHeadline ? " · internal " + fmtPct(model.internalHeadline.pct) : "") : "Pools under $1 TVL excluded", accent: h ? ({ green: "#2fd18b", amber: "#f2b63d", red: "#f0525f", grey: "#6b7689" }[model.signal.level]) : "#6b7689" },
       { label: "Validator voting power", value: v.tokensLuna != null ? fmtNum(v.tokensLuna, 0) + " LUNA" : "Unavailable", detail: v.rank ? "Rank " + v.rank + " of " + v.bondedCount + (v.sharePct != null ? " · " + v.sharePct.toFixed(3) + "% of bonded" : "") : "", accent: "#b48cff" },
     ];
     document.getElementById("kpis").innerHTML = cards.map((c, i) =>
@@ -72,6 +72,8 @@
     document.getElementById("signalLight").className = "signal-light " + s.level;
     document.getElementById("signalLabel").textContent = s.label;
     document.getElementById("signalDetail").textContent = s.detail;
+    const ih = model.internalHeadline;
+    document.getElementById("signalSecondary").textContent = ih ? "For reference, the internal (displayed price_scale) gap between tradable pools is " + fmtPct(ih.pct) + " (" + ih.low.label + " to " + ih.high.label + "). Internal prices can differ from traded prices when a pool is imbalanced, so they are not used for the signal." : "";
   }
 
   const POOL_COLORS = { USDC: "#4c8dff", LUNA: "#e5484d", ampLUNA: "#38d1d6", PAXG: "#f2b63d", WBTC: "#b48cff" };
@@ -86,7 +88,7 @@
         type: "bar",
         data: {
           labels: pools.map((p) => p.label.replace("DEEPSTATE/", "")),
-          datasets: [{ data: pools.map((p) => p.priceUsd), backgroundColor: pools.map((p) => POOL_COLORS[p.key] || "#6b7689"), borderRadius: 6, barThickness: 38 }],
+          datasets: [{ data: pools.map((p) => shownPrice(p)), backgroundColor: pools.map((p) => POOL_COLORS[p.key] || "#6b7689"), borderRadius: 6, barThickness: 38 }],
         },
         options: {
           responsive: true, maintainAspectRatio: false, animation: false,
@@ -103,11 +105,14 @@
     }
     document.getElementById("priceCards").innerHTML = pools.map((p) => {
       if (p.priceUsd == null) return '<div class="pcard"><div class="name">' + esc(p.label) + '</div><div class="p">Unavailable</div><div class="d muted">' + esc(p.error ? "pool query failed" : "USD price for " + p.quote + " unavailable") + "</div></div>";
-      const d = model.refPrice ? (p.priceUsd / model.refPrice - 1) * 100 : null;
+      const sp = shownPrice(p);
+      const d = model.refPrice ? (sp / model.refPrice - 1) * 100 : null;
       const cls = d == null ? "flat" : Math.abs(d) < 0.5 ? "flat" : d > 0 ? "up" : "down";
-      return '<div class="pcard"><div class="name">' + esc(p.label) + '</div><div class="p">' + fmtPrice(p.priceUsd) + '</div><div class="d ' + cls + '">' + (d == null ? "" : (d >= 0 ? "+" : "") + d.toFixed(2) + "% vs weighted") + '</div><div class="d muted">' + fmtNum(p.priceInQuote, 6) + " " + esc(p.quote) + "</div></div>";
+      return '<div class="pcard"><div class="name">' + esc(p.label) + '</div><div class="p">' + fmtPrice(sp) + '</div><div class="d ' + cls + '">' + (d == null ? "" : (d >= 0 ? "+" : "") + d.toFixed(2) + "% vs weighted") + '</div><div class="d muted">Internal ' + fmtPrice(p.priceUsd) + " · " + fmtNum(p.priceInQuote, 6) + " " + esc(p.quote) + "</div></div>";
     }).join("");
   }
+
+  function shownPrice(p) { return p.tradedUsd != null ? p.tradedUsd : p.priceUsd; }
 
   function renderDepth(model) {
     const pools = model.pools;
@@ -137,35 +142,35 @@
     }).join("") + '<div class="legend"><span><i style="background:#e5484d"></i>DEEPSTATE side</span><span><i style="background:#4c8dff"></i>Quote side</span><span>TVL chart uses a log scale</span></div>';
   }
 
-  function cellClass(pct, thin) {
-    const s = root.DS_CONFIG.signals;
-    const a = Math.abs(pct);
-    if (a <= s.feeFloorPct) return "cell-grey";
-    if (a >= s.wideSpreadPct) return "cell-red";
-    return thin ? "cell-amber" : "cell-green";
+  function pairEntry(model, a, b) {
+    const P = model.routes && model.routes.pairs;
+    if (!P) return null;
+    return P[a + "|" + b] || P[b + "|" + a] || null;
   }
 
   function renderSpread(model) {
     const pools = model.pools;
-    let html = "<thead><tr><th>Price in row ÷ column</th>" + pools.map((p) => "<th>" + esc(p.quote) + "</th>").join("") + "</tr></thead><tbody>";
+    let html = "<thead><tr><th>Traded price in row ÷ column</th>" + pools.map((p) => "<th>" + esc(p.quote) + "</th>").join("") + "</tr></thead><tbody>";
     for (const r of pools) {
       html += "<tr><td>" + esc(r.label) + "</td>";
       for (const c of pools) {
         if (r === c) { html += '<td class="cell-grey">—</td>'; continue; }
-        if (r.priceUsd == null || c.priceUsd == null) { html += '<td class="cell-grey">Unavailable</td>'; continue; }
-        const pct = (r.priceUsd / c.priceUsd - 1) * 100;
-        const thin = Math.min(r.tvlUsd || 0, c.tvlUsd || 0) < root.DS_CONFIG.signals.thinPoolUsd;
-        html += '<td class="' + cellClass(pct, thin) + '">' + (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%</td>";
+        if (r.tradedUsd == null || c.tradedUsd == null) { html += '<td class="cell-grey">Unavailable</td>'; continue; }
+        const pct = (r.tradedUsd / c.tradedUsd - 1) * 100;
+        const e = pairEntry(model, r.key, c.key);
+        const lvl = e ? e.level : "grey";
+        const tip = e && e.route ? "Best route: buy in " + e.route.buyLabel + ", sell in " + e.route.sellLabel + ", net " + fmtUsdSmart(e.route.net) : "No executable round trip at or above the minimum trade size";
+        html += '<td class="cell-' + lvl + '" title="' + esc(tip) + '">' + (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%</td>";
       }
       html += "</tr>";
     }
     html += "</tbody>";
     document.getElementById("spreadTable").innerHTML = html;
-    const a = model.arb;
     let line = "";
-    if (model.allSpread) line += "Widest gap across all five pools: " + fmtPct(model.allSpread.pct) + " (" + model.allSpread.low.label + " to " + model.allSpread.high.label + "). ";
-    if (a && a.available) line += "Best simulated round trip (" + a.route + ", $" + a.sizeUsd + "): gross " + fmtUsd(a.grossUsd, 4) + ", estimated gas " + fmtUsd(a.gasUsd, 4) + ", net " + fmtUsd(a.netUsd, 4) + "." + (a.ampValued ? " ampLUNA proceeds valued at the Eris hub rate." : "");
-    else if (a) line += "Round-trip simulation unavailable: " + a.reason + ".";
+    if (model.allSpread) line += "Widest traded-price gap across all five pools: " + fmtPct(model.allSpread.pct) + " (" + model.allSpread.low.label + " to " + model.allSpread.high.label + "). ";
+    if (model.internalAllSpread) line += "Widest internal-price gap: " + fmtPct(model.internalAllSpread.pct) + ". ";
+    const b = model.routes && model.routes.best;
+    if (b) line += "Best route after costs: buy DEEPSTATE in " + b.buyLabel + ", sell in " + b.sellLabel + ", about " + fmtUsdSmart(b.sizeUsd) + " in, net " + fmtUsdSmart(b.net) + " after swap fees and estimated gas (" + b.swaps + " swaps).";
     document.getElementById("arbLine").textContent = line;
   }
 
@@ -226,7 +231,7 @@
       '<div class="rows"><div class="stat"><div class="k">Max supply</div><div class="v">' + fmtNum(max, 0) + '</div></div>' +
       '<div class="stat"><div class="k">Below max (burned or never issued)</div><div class="v">' + fmtNum(gone, 2) + "</div></div>" +
       '<div class="stat"><div class="k">Market cap at weighted price</div><div class="v">' + fmtUsd(model.marketCapUsd, 0) + "</div></div></div>" +
-      '<p class="muted small">Circulating supply is unavailable: no list of non-circulating wallets is published on-chain.</p>';
+      '<p class="muted small">Circulating supply is unavailable: no list of non-circulating balances is published on-chain.</p>';
   }
 
   function renderAddresses() {
@@ -246,9 +251,11 @@
   }
   function fmtUsdSmart(v) {
     if (v == null || !isFinite(v)) return "Unavailable";
-    if (v !== 0 && Math.abs(v) < 0.01) return "$" + v.toPrecision(2);
-    if (Math.abs(v) < 100) return fmtUsd(v, 2);
-    return fmtUsd(v, 0);
+    const sign = v < 0 ? "-" : "";
+    if (v !== 0 && Math.abs(v) < 0.01) return sign + "$" + Math.abs(v).toPrecision(2);
+    v = Math.abs(v);
+    if (v < 100) return sign + fmtUsd(v, 2);
+    return sign + fmtUsd(v, 0);
   }
 
   function renderHealth(model) {
@@ -304,36 +311,113 @@
     }).join("");
   }
 
+  const VIEWERS = [["new", "New to DEEPSTATE"], ["hold", "Hold DEEPSTATE"], ["lp", "Provide liquidity"]];
+  let viewer = "new";
+  try { const v = localStorage.getItem("ds_viewer"); if (VIEWERS.some((x) => x[0] === v)) viewer = v; } catch (e) {}
+
+  function poolLink(p, text) {
+    return '<a class="btn link-btn" target="_blank" rel="noopener" href="' + root.DS_CONFIG.links.astroportProvide + p.address + '/provide">' + esc(text || "Add liquidity") + "</a>";
+  }
+  function validatorLink() {
+    const c = root.DS_CONFIG;
+    return '<a class="btn link-btn" target="_blank" rel="noopener" href="' + c.links.mintscanValidator + c.validator.operator + '">Open the validator on Mintscan</a>';
+  }
+  function card(title, body, link) {
+    return '<div class="help-card"><div class="help-title">' + title + '</div><div class="muted small">' + body + "</div>" + (link || "") + "</div>";
+  }
+  function bestQuotes(model, size) {
+    const Q = model.routes && model.routes.quotes;
+    if (!Q) return null;
+    let buy = null, sell = null;
+    for (const p of model.pools) {
+      const q = Q[p.key];
+      if (!q) continue;
+      const b = q.buy[size], sl = q.sell[size];
+      if (b != null && (!buy || b < buy.price)) buy = { pool: p, price: b };
+      if (sl != null && (!sell || sl > sell.price)) sell = { pool: p, price: sl };
+    }
+    return { buy, sell, size };
+  }
+  function slipWarn(p, size) {
+    const row = (p.slippage || []).find((x) => x.usd === size);
+    if (!row) return "";
+    const w = [];
+    if (row.buyPct == null) w.push("a $" + fmtNum(size, 0) + " buy cannot be filled");
+    else if (row.buyPct >= 5) w.push("a $" + fmtNum(size, 0) + " buy costs " + row.buyPct.toFixed(1) + "%");
+    if (row.sellPct == null) w.push("a $" + fmtNum(size, 0) + " sell cannot be filled");
+    else if (row.sellPct >= 5) w.push("a $" + fmtNum(size, 0) + " sell costs " + row.sellPct.toFixed(1) + "%");
+    return w.join(", ");
+  }
+
   function renderHelp(model) {
     const c = root.DS_CONFIG;
+    document.querySelectorAll("#viewerTabs button").forEach((b) => {
+      const on = b.dataset.viewer === viewer;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
     const L = model.liquidity;
     const byKey = {};
     if (L) L.rows.forEach((r) => (byKey[r.key] = r));
-    document.getElementById("helpGrid").innerHTML = model.pools.map((p) => {
-      const r = byKey[p.key];
-      let hint = "";
-      if (r && r.status === "needed") hint = "Needs about " + fmtUsdSmart(r.shortfall) + " more to make arbs profitable";
-      else if (r && r.status === "already") hint = "Already arb-able against USDC.inj";
-      else if (r && r.status === "unreachable") hint = "Gap stays below fees at any depth";
-      else if (r && r.status === "reference") hint = "Reference pool · holds most liquidity";
-      return '<div class="help-card"><div class="help-title">' + esc(p.label) + (r && r.dust ? ' <span class="tag dust">dust</span>' : "") + "</div>" +
-        '<div class="muted small">' + fmtUsdSmart(p.tvlUsd) + " TVL" + (hint ? " · " + esc(hint) : "") + "</div>" +
-        '<a class="btn link-btn" target="_blank" rel="noopener" href="' + c.links.astroportProvide + p.address + '/provide">Add liquidity</a></div>';
-    }).join("") +
-      '<div class="help-card"><div class="help-title">DeepState validator</div><div class="muted small">' + (model.validator && model.validator.tokensLuna != null ? fmtNum(model.validator.tokensLuna, 0) + " LUNA bonded" : "Staking") + " · opens Mintscan, connect a wallet there to delegate</div>" +
-      '<a class="btn link-btn" target="_blank" rel="noopener" href="' + c.links.mintscanValidator + c.validator.operator + '">Delegate to DeepState</a></div>';
+    const q100 = bestQuotes(model, 100) || {};
+    const q10 = bestQuotes(model, 10) || {};
+    const body = document.getElementById("viewerBody");
+    const grid = document.getElementById("helpGrid");
+    const poolBy = (k) => model.pools.find((p) => p.key === k);
+
+    if (viewer === "new") {
+      body.innerHTML = '<p class="viewer-intro">DEEPSTATE is a token on Terra 2.0 (phoenix-1), traded in five Astroport pools. You can check every contract it uses in "Verify it yourself" below.</p>';
+      const buyPick = q100.buy || q10.buy;
+      const buySize = q100.buy ? 100 : 10;
+      grid.innerHTML =
+        card("What the token is", "A CW20 token with " + (model.supply != null ? fmtNum(model.supply, 0) : "an unavailable") + " supply out of a " + fmtNum(c.token.maxSupply, 0) + " maximum. Its price differs slightly between pools.") +
+        card("How to verify it", "Compare the token contract address with the one shown in Verify it yourself before you trust any pool or listing.", '<a class="btn link-btn" href="#verifyPanel">Go to Verify it yourself</a>') +
+        card("Delegate LUNA to the validator", "Delegating LUNA to the DeepState validator helps secure Terra and earns staking rewards." + (model.validator && model.validator.tokensLuna != null ? " It has " + fmtNum(model.validator.tokensLuna, 0) + " LUNA bonded." : "") + " Mintscan opens in a new tab; you delegate there with your own wallet.", validatorLink()) +
+        card("Where to buy with the lowest slippage", buyPick ? "For a $" + buySize + " buy, " + esc(buyPick.pool.label) + " gives the most DEEPSTATE per dollar right now (about " + fmtPrice(buyPick.price) + " per DEEPSTATE, fees and price impact included)." : "Unavailable right now.",
+          buyPick ? '<a class="btn link-btn" target="_blank" rel="noopener" href="https://app.astroport.fi/pools/' + buyPick.pool.address + '">Open ' + esc(buyPick.pool.label) + ' on Astroport</a>' : "");
+    } else if (viewer === "hold") {
+      body.innerHTML = '<p class="viewer-intro">Where you get the best price to buy or sell DEEPSTATE right now, and which pools are too thin for larger trades.</p>';
+      const parts = [];
+      for (const [q, size] of [[q10, 10], [q100, 100]]) {
+        parts.push(card("Best pool to buy · $" + size, q.buy ? esc(q.buy.pool.label) + ": about " + fmtPrice(q.buy.price) + " per DEEPSTATE, the lowest cost per token for a $" + size + " buy." : "Unavailable right now."));
+        parts.push(card("Best pool to sell · $" + size, q.sell ? esc(q.sell.pool.label) + ": about " + fmtPrice(q.sell.price) + " per DEEPSTATE, the highest return per token for a $" + size + " sell." : "Unavailable right now."));
+      }
+      const warns = model.pools.map((p) => [p, slipWarn(p, 100)]).filter((x) => x[1]);
+      parts.push(card("Slippage warnings", warns.length ? warns.map((x) => esc(x[0].label) + ": " + esc(x[1])).join("<br>") : "No pool loses 5% or more on a $100 buy or sell right now."));
+      grid.innerHTML = parts.join("");
+    } else {
+      const best = L && L.bestUse;
+      body.innerHTML = '<p class="viewer-intro">Where extra liquidity helps most, measured against the DEEPSTATE/USDC.inj pool with the same round-trip rules as the signal.</p>' +
+        (best ? '<div class="best-line"><span class="eyebrow">Helps most</span><span>' + esc(best.label) + " needs about " + fmtUsdSmart(best.shortfall) + " more liquidity before its round trip against USDC.inj turns profitable.</span></div>" : '<div class="best-line"><span class="muted">No pool currently needs more liquidity to make its round trip profitable, or the estimate is unavailable.</span></div>');
+      grid.innerHTML = model.pools.map((p) => {
+        const r = byKey[p.key];
+        let hint = "";
+        if (r && r.status === "needed") hint = "Needs about " + fmtUsdSmart(r.shortfall) + " more to make its round trip profitable";
+        else if (r && r.status === "already") hint = "Round trip against USDC.inj is already profitable";
+        else if (r && r.status === "unreachable") hint = "More depth alone would not make its round trip profitable";
+        else if (r && r.status === "reference") hint = "Reference pool · holds most liquidity";
+        return '<div class="help-card"><div class="help-title">' + esc(p.label) + (r && r.dust ? ' <span class="tag dust">dust</span>' : "") + "</div>" +
+          '<div class="muted small">' + fmtUsdSmart(p.tvlUsd) + " TVL" + (hint ? " · " + esc(hint) : "") + "</div>" + poolLink(p) + "</div>";
+      }).join("");
+    }
 
     const callouts = [];
-    if (model.signal && model.signal.level === "green" && model.headline) {
-      callouts.push("Signal is green: buy DEEPSTATE in " + model.headline.low.label + ", sell in " + model.headline.high.label + ".");
-    }
-    if (L && L.alreadyArbable) {
-      for (const a of L.alreadyArbable) {
-        callouts.push("Arb opportunity: " + a.direction + ". Best simulated size about " + fmtUsdSmart(a.sizeUsd) + ", net about " + fmtUsdSmart(a.netUsd) + " after fees and estimated gas.");
+    const R = model.routes;
+    if (R && R.profitable && R.profitable.length) {
+      for (const b of R.profitable.slice(0, 3)) {
+        callouts.push("Profitable route: buy DEEPSTATE in " + b.buyLabel + ", sell in " + b.sellLabel + ". Best simulated size about " + fmtUsdSmart(b.sizeUsd) + ", net about " + fmtUsdSmart(b.net) + " after fees and estimated gas.");
       }
     }
     document.getElementById("arbCallout").innerHTML = callouts.length ? callouts.map((t) => '<div class="callout-arb"><span class="dot green"></span>' + esc(t) + "</div>").join("") : "";
   }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("#viewerTabs button");
+    if (!b) return;
+    viewer = b.dataset.viewer;
+    try { localStorage.setItem("ds_viewer", viewer); } catch (err) {}
+    if (lastModel) renderHelp(lastModel);
+  });
 
   function renderVerify(model) {
     const c = root.DS_CONFIG;

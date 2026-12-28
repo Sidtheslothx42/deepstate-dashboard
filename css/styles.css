@@ -172,3 +172,10 @@ td.mono, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fo
   .liq-bar { grid-column: 1 / -1; }
   .help-grid { grid-template-columns: 1fr; }
 }
+
+.viewer-tabs { margin-bottom: 12px; flex-wrap: wrap; }
+.viewer-intro { margin: 0 0 12px; font-size: 14px; }
+.viewer-body .best-line { margin-bottom: 12px; }
+
+.signal-legend { max-width: 420px; }
+.signal-body .small { margin-top: 8px; line-height: 1.45; }

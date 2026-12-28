@@ -153,6 +153,7 @@
       row.tvlUsd = M().poolTvlUsd(row.deepstate, row.quoteAmount, row.quoteUsd, row.priceUsd);
       row.deepstateInfo = res.deepstateInfo;
       row.quoteInfo = res.quoteInfo;
+      row._pcl = { xs: [row.deepstate, row.quoteAmount], p: r.value.params };
       pools.push(row);
     }
 
@@ -188,15 +189,8 @@
       for (const p of list) { if (p.priceUsd < lo.priceUsd) lo = p; if (p.priceUsd > hi.priceUsd) hi = p; }
       return { low: lo, high: hi, pct: M().spreadPct(hi.priceUsd, lo.priceUsd) };
     }
-    const headline = extremes(tradable);
-    const allSpread = extremes(priced);
-
-    // Executable check: simulate the round trip between the cheapest and dearest tradable pools,
-    // routed through LUNA/USDC where the quote asset is LUNA. Small probe sizes.
-    let arb = null;
-    if (headline && lunaUsd != null) {
-      arb = await checkArb(headline, lunaUsd, ampRate).catch(() => null);
-    }
+    const internalHeadline = extremes(tradable);
+    const internalAllSpread = extremes(priced);
 
     const supply = tokenInfo.ok ? Number(tokenInfo.value.total_supply) / Math.pow(10, cfg.token.decimals) : null;
 
@@ -210,19 +204,23 @@
       refPrice,
       pools,
       totalTvl,
-      headline,
-      allSpread,
-      arb,
+      internalHeadline,
+      internalAllSpread,
       supply,
       maxSupply: cfg.token.maxSupply,
       marketCapUsd: supply != null && refPrice != null ? supply * refPrice : null,
       validator: validator.ok ? validator.value : null,
     };
-    model.lunaUsdcPoolState = null;
     try { model.liquidity = computeLiquidityNeeds(cfg, pools, poolReads, lunaRef, lunaUsd); } catch (e) { model.liquidity = null; }
+    try { model.routes = computeRoutes(cfg, pools, poolReads, lunaRef, lunaUsd); } catch (e) { model.routes = null; }
+    // Headline figures use traded prices (marginal pool price before fees), the same basis as the route checks.
+    model.headline = model.routes ? model.routes.headline : null;
+    model.allSpread = model.routes ? model.routes.allSpread : null;
     model.health = computeHealth(cfg, model);
     model.signal = classify(model);
+    for (const p of pools) delete p._pcl;
     return model;
+
   }
 
   // Round-trip simulation. Supports quote assets USDC, LUNA and ampLUNA.
@@ -279,22 +277,118 @@
 
   function classify(model) {
     const s = C().signals;
-    const h = model.headline;
-    if (!h) return { level: "grey", label: "Not enough priced pools", detail: "Spread needs at least two pools with a USD price." };
-    const thin = Math.min(h.low.tvlUsd || 0, h.high.tvlUsd || 0) < s.thinPoolUsd;
-    const net = model.arb && model.arb.available ? model.arb.netUsd : null;
-    if (net != null && net > 0) {
-      return { level: "green", label: "Opportunity", detail: "A simulated round trip nets about $" + net.toFixed(4) + " after fees and estimated gas." };
+    const R = model.routes;
+    if (!R || !R.headline) return { level: "grey", label: "Unavailable", detail: "Route checks need pool and LUNA price data." };
+    const h = R.headline;
+    const gap = h.pct;
+    const best = R.best;
+    const money = (v) => (v < 0 ? "-" : "") + (Math.abs(v) < 0.01 ? "$" + Math.abs(v).toPrecision(2) : "$" + Math.abs(v).toFixed(4));
+    if (R.profitable.length) {
+      const b = R.profitable[0];
+      return { level: "green", label: "Opportunity", bestRoute: b, detail: "Best route: buy DEEPSTATE in " + b.buyLabel + ", sell in " + b.sellLabel + ". About " + money(b.sizeUsd) + " in, net about " + money(b.net) + " after swap fees and estimated gas (" + b.swaps + " swaps)." + (R.profitable.length > 1 ? " " + R.profitable.length + " profitable routes found." : "") };
     }
-    if (h.pct >= s.wideSpreadPct) {
-      return { level: "red", label: "Wide spread, high risk", detail: "Gap of " + h.pct.toFixed(2) + "% between " + h.low.label + " and " + h.high.label + (thin ? ", and the thinner pool holds under $" + s.thinPoolUsd : "") + ". Simulated round trips do not clear fees." };
+    const bestTxt = best ? " Best route (" + best.buyLabel + " -> " + best.sellLabel + ") nets " + money(best.net) + " after costs." : "";
+    if (gap >= s.wideSpreadPct) {
+      return { level: "red", label: "Wide spread, not executable", bestRoute: best, detail: "Traded-price gap of " + gap.toFixed(2) + "% between " + h.low.label + " and " + h.high.label + " is wide, but no route is profitable after fees, gas and minimum trade size." + bestTxt };
     }
-    if (h.pct > s.feeFloorPct) {
-      return { level: "amber", label: "Marginal", detail: "Gap of " + h.pct.toFixed(2) + "% is above the " + s.feeFloorPct + "% fee floor, but simulated round trips" + (net != null ? " net $" + net.toFixed(4) : "") + " do not beat fees and gas." };
+    const grossPositive = R.routes.some((r) => r.bestGrossEither > 0);
+    if (grossPositive || gap > s.feeFloorPct) {
+      return { level: "amber", label: "Marginal", bestRoute: best, detail: "Traded-price gap of " + gap.toFixed(2) + "% between " + h.low.label + " and " + h.high.label + (grossPositive ? " beats swap fees at some size" : " is above the " + s.feeFloorPct + "% fee floor") + ", but no route is profitable after gas and minimum trade size." + bestTxt };
     }
-    return { level: "grey", label: "No opportunity", detail: "Gap of " + h.pct.toFixed(2) + "% is within the " + s.feeFloorPct + "% fee floor." };
+    return { level: "grey", label: "No opportunity", bestRoute: best, detail: "Traded-price gap of " + gap.toFixed(2) + "% is within the " + s.feeFloorPct + "% fee floor, and no route is profitable after costs." };
   }
 
+
+
+  // ---- Traded-price routes and opportunity analysis ----
+  function computeRoutes(cfg, pools, poolReads, lunaRef, lunaUsd) {
+    if (!lunaRef.ok || lunaUsd == null) return null;
+    const ctx = {
+      lunaUsdc: pclPoolOf(lunaRef.value, 6, 6),
+      gasPerSwapUsd: cfg.signals.gasLunaPerSwap * lunaUsd,
+    };
+    const desc = {};
+    pools.forEach((p) => {
+      if (!p._pcl || p.quoteUsd == null) return;
+      const d = { key: p.key, label: p.label, pool: p._pcl, quoteUsd: p.quoteUsd, isLuna: p.key === "LUNA", tvlUsd: p.tvlUsd };
+      try { d.tradedUsd = p.quoteUsd / M().tradedPriceInQuote(d); } catch (e) { d.tradedUsd = null; }
+      desc[p.key] = d;
+      p.tradedUsd = d.tradedUsd;
+    });
+    const keys = Object.keys(desc).filter((k) => desc[k].tradedUsd != null);
+    const pairs = {};
+    const routes = [];
+    for (let a = 0; a < keys.length; a++) {
+      for (let b = a + 1; b < keys.length; b++) {
+        const A = desc[keys[a]], B = desc[keys[b]];
+        const r = M().bestPairRoute(ctx, A, B);
+        const gap = M().spreadPct(A.tradedUsd, B.tradedUsd);
+        const entry = { a: A.key, b: B.key, gapPct: gap, route: r };
+        entry.level = pairLevel(cfg, gap, r);
+        pairs[A.key + "|" + B.key] = entry;
+        if (r) routes.push({ ...r, gapPct: gap, pair: [A.key, B.key] });
+      }
+    }
+    function extremesT(list) {
+      if (list.length < 2) return null;
+      let lo = list[0], hi = list[0];
+      for (const k of list) { if (desc[k].tradedUsd < desc[lo].tradedUsd) lo = k; if (desc[k].tradedUsd > desc[hi].tradedUsd) hi = k; }
+      return { low: { key: lo, label: desc[lo].label, priceUsd: desc[lo].tradedUsd, tvlUsd: desc[lo].tvlUsd }, high: { key: hi, label: desc[hi].label, priceUsd: desc[hi].tradedUsd, tvlUsd: desc[hi].tvlUsd }, pct: M().spreadPct(desc[hi].tradedUsd, desc[lo].tradedUsd) };
+    }
+    const tradable = keys.filter((k) => (desc[k].tvlUsd || 0) >= cfg.signals.minTradableTvlUsd);
+    routes.sort((x, y) => y.net - x.net);
+    const profitable = routes.filter((r) => r.net > 0);
+    // Effective prices for a $100 trade (or the closest feasible), used by the viewer panels.
+    const quotes = {};
+    for (const k of keys) {
+      const d = desc[k];
+      const q = { buy: {}, sell: {} };
+      for (const usd of [10, 100]) {
+        try {
+          const legs = [];
+          const qin = usdToQuoteLocal(ctx, d, usd, legs);
+          const ds = M().pclSwap(d.pool, 1, qin);
+          const ok = legs.every((l) => l[0] >= M().MIN_TRADE && l[1] >= M().MIN_TRADE) && qin >= M().MIN_TRADE && ds >= M().MIN_TRADE;
+          q.buy[usd] = ok && ds > 0 ? usd / ds : null;
+        } catch (e) { q.buy[usd] = null; }
+        try {
+          const dsIn = usd / d.tradedUsd;
+          const qout = M().pclSwap(d.pool, 0, dsIn);
+          const legs = [];
+          const out = quoteToUsdLocal(ctx, d, qout, legs);
+          const ok = legs.every((l) => l[0] >= M().MIN_TRADE && l[1] >= M().MIN_TRADE) && dsIn >= M().MIN_TRADE && qout >= M().MIN_TRADE;
+          q.sell[usd] = ok && dsIn > 0 ? out / dsIn : null;
+        } catch (e) { q.sell[usd] = null; }
+      }
+      quotes[k] = q;
+    }
+    return {
+      traded: Object.fromEntries(keys.map((k) => [k, desc[k].tradedUsd])),
+      pairs,
+      routes: routes.slice(0, 12),
+      best: routes[0] || null,
+      profitable,
+      headline: extremesT(tradable),
+      allSpread: extremesT(keys),
+      quotes,
+    };
+  }
+  function usdToQuoteLocal(ctx, P, X, legs) {
+    if (P.isLuna) { const q = M().pclSwap(ctx.lunaUsdc, 1, X); legs.push([X, q]); return q; }
+    return X / P.quoteUsd;
+  }
+  function quoteToUsdLocal(ctx, P, q, legs) {
+    if (P.isLuna) { const u = M().pclSwap(ctx.lunaUsdc, 0, q); legs.push([q, u]); return u; }
+    return q * P.quoteUsd;
+  }
+  function pairLevel(cfg, gap, r) {
+    const s = cfg.signals;
+    if (r && r.net > 0) return "green";
+    if (gap != null && gap >= s.wideSpreadPct) return "red";
+    if (r && r.bestGrossEither > 0) return "amber";
+    if (gap != null && gap > s.feeFloorPct) return "amber";
+    return "grey";
+  }
 
   // ---- Liquidity needed to close the spread (estimate) ----
   function pclPoolOf(read, dec0, dec1) {

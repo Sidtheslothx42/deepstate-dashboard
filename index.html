@@ -52,18 +52,20 @@
         <p class="eyebrow">Cross-pool opportunity signal</p>
         <h2 id="signalLabel">Loading…</h2>
         <p id="signalDetail" class="muted"></p>
+      <p class="muted small" id="signalNote">Based on traded prices: the marginal price a small swap gets in each pool, before fees. Every pair of pools is checked in both directions, including LUNA routes through the LUNA/USDC.inj pool. Costs: pool fees, estimated gas of 0.0075 LUNA per swap, and Astroport's 0.00001 minimum trade size. Pools under $1 TVL are left out of the headline gap. The same rules colour the spread matrix.</p>
+      <p class="muted small" id="signalSecondary"></p>
       </div>
       <div class="signal-legend">
-        <span><i class="dot green"></i>Green: simulated round trip profitable after fees + gas</span>
-        <span><i class="dot amber"></i>Amber: spread above 0.52% fee floor, not profitable after costs</span>
-        <span><i class="dot red"></i>Red: spread 3% or wider and not executable</span>
-        <span><i class="dot grey"></i>Grey: spread within the 0.52% fee floor</span>
+        <span><i class="dot green"></i>Green: at least one route is profitable after swap fees, gas and the minimum trade size (best route shown)</span>
+        <span><i class="dot amber"></i>Amber: a traded-price gap beats swap fees, but no route is profitable after gas</span>
+        <span><i class="dot red"></i>Red: traded-price gap 3% or wider between tradable pools, and not executable</span>
+        <span><i class="dot grey"></i>Grey: traded-price gap within the 0.52% fee floor and no route beats fees</span>
       </div>
     </section>
 
     <section class="grid-2">
       <div class="panel">
-        <div class="panel-head"><h2>DEEPSTATE price by pool</h2><span class="muted">USD, from each pool's internal price</span></div>
+        <div class="panel-head"><h2>DEEPSTATE price by pool</h2><span class="muted">USD, traded price (internal price shown on each card)</span></div>
         <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
         <div id="priceCards" class="price-cards"></div>
       </div>
@@ -82,13 +84,19 @@
     </section>
 
     <section class="panel" id="helpPanel">
-      <div class="panel-head"><h2>How you can help</h2><span class="muted">Read-only links · opens Astroport or Mintscan</span></div>
+      <div class="panel-head"><h2>How you can help</h2><span class="muted">Pick what describes you · links only, no wallet connection</span></div>
+      <div class="seg viewer-tabs" id="viewerTabs" role="tablist" aria-label="Viewer type">
+        <button type="button" role="tab" data-viewer="new">New to DEEPSTATE</button>
+        <button type="button" role="tab" data-viewer="hold">Hold DEEPSTATE</button>
+        <button type="button" role="tab" data-viewer="lp">Provide liquidity</button>
+      </div>
       <div id="arbCallout"></div>
+      <div id="viewerBody" class="viewer-body"></div>
       <div id="helpGrid" class="help-grid"></div>
     </section>
 
     <section class="panel">
-      <div class="panel-head"><h2>Spread matrix</h2><span class="muted">Row price vs column price, %</span></div>
+      <div class="panel-head"><h2>Spread matrix</h2><span class="muted">Traded price in row vs column, % · colours use the signal rules</span></div>
       <div class="table-scroll"><table id="spreadTable" class="matrix"></table></div>
       <div id="arbLine" class="arb-line muted"></div>
     </section>
@@ -117,13 +125,13 @@
     </section>
 
     <section class="panel" id="verifyPanel">
-      <div class="panel-head"><h2>Verify it yourself</h2><span class="muted">Every address, with a copy button and an explorer link</span></div>
+      <div class="panel-head"><h2>Verify it yourself</h2><span class="muted">Public infrastructure addresses only, with a copy button and an explorer link</span></div>
       <div class="table-scroll"><table id="verifyTable"></table></div>
       <div id="verifyLinks" class="verify-links"></div>
     </section>
 
     <footer class="foot muted small">
-      Read-only dashboard. Prices are each pool's Astroport concentrated-liquidity internal price (price_scale), converted to USD.
+      Read-only dashboard. No wallet connection and no address input. Spreads and the signal use each pool's traded price (the marginal price of a small swap, before fees); each pool's internal price (price_scale) is shown as secondary information. Prices are converted to USD.
       LUNA/USD comes from the Astroport LUNA/USDC.inj pool, ampLUNA from the Eris hub exchange rate, WBTC and PAXG from CoinGecko (CoinPaprika fallback).
       Validator APR is an estimate from inflation and the bonded ratio. Nothing here is financial advice.
     </footer>

@@ -224,7 +224,68 @@
     return { status: "needed", k, best: at1, bestAtRequired: bestRoundTrip(ctx, target, k) };
   }
 
-  const api = { pclSwap, roundTrip, bestRoundTrip, liquidityNeeded, MIN_TRADE, fromBase, assetKey, splitReserves, decodePclParams, deepstateInQuote, lunaUsdFromPriceScale, quoteUsd, poolTvlUsd, buyCostPct, sellCostPct, spreadPct, weightedPrice, constantProductOut };
+
+  // ---- Traded-price routes between any two DEEPSTATE pools ----
+  // A pool descriptor: { key, label, pool: {xs, p}, quoteUsd, isLuna }.
+  // Start with X USD -> quote of the buy pool -> DEEPSTATE -> quote of the sell pool -> USD.
+  // LUNA legs convert through the LUNA/USDC.inj pool; USDC is $1; ampLUNA, PAXG, WBTC use their USD price.
+  function usdToQuote(ctx, P, X, legs) {
+    if (P.isLuna) { const q = pclSwap(ctx.lunaUsdc, 1, X); legs.push([X, q]); return q; }
+    return X / P.quoteUsd;
+  }
+  function quoteToUsd(ctx, P, q, legs) {
+    if (P.isLuna) { const u = pclSwap(ctx.lunaUsdc, 0, q); legs.push([q, u]); return u; }
+    return q * P.quoteUsd;
+  }
+  function routeTrip(ctx, buy, sell, X, kBuy, kSell) {
+    const legs = [];
+    const q = usdToQuote(ctx, buy, X, legs);
+    const ds = pclSwap(buy.pool, 1, q, kBuy || 1); legs.push([q, ds]);
+    const q2 = pclSwap(sell.pool, 0, ds, kSell || 1); legs.push([ds, q2]);
+    const out = quoteToUsd(ctx, sell, q2, legs);
+    const swaps = 2 + (buy.isLuna ? 1 : 0) + (sell.isLuna ? 1 : 0);
+    const executable = legs.every((l) => l[0] >= MIN_TRADE && l[1] >= MIN_TRADE);
+    return { gross: out - X, swaps, gasUsd: swaps * ctx.gasPerSwapUsd, net: out - X - swaps * ctx.gasPerSwapUsd, executable };
+  }
+  // Best size for one direction. Returns best net (executable) and best gross after fees (executable).
+  function bestRoute(ctx, buy, sell, kBuy, kSell) {
+    let bestNet = null, bestGross = null;
+    const lo = -5, hi = 5, N = 160;
+    for (let i = 0; i <= N; i++) {
+      const X = Math.pow(10, lo + (hi - lo) * i / N);
+      let r;
+      try { r = routeTrip(ctx, buy, sell, X, kBuy, kSell); } catch (e) { continue; }
+      if (!isFinite(r.net) || !r.executable) continue;
+      if (!bestNet || r.net > bestNet.net) bestNet = { ...r, sizeUsd: X };
+      if (!bestGross || r.gross > bestGross.gross) bestGross = { ...r, sizeUsd: X };
+    }
+    if (!bestNet) return null;
+    return { net: bestNet.net, sizeUsd: bestNet.sizeUsd, gross: bestNet.gross, swaps: bestNet.swaps, gasUsd: bestNet.gasUsd, bestGross: bestGross.gross, bestGrossSizeUsd: bestGross.sizeUsd };
+  }
+  // Best of both directions between two pools.
+  function bestPairRoute(ctx, A, B, kA, kB) {
+    const d1 = bestRoute(ctx, A, B, kA, kB); // buy in A, sell in B
+    const d2 = bestRoute(ctx, B, A, kB, kA); // buy in B, sell in A
+    const cands = [];
+    if (d1) cands.push({ ...d1, buyKey: A.key, sellKey: B.key, buyLabel: A.label, sellLabel: B.label });
+    if (d2) cands.push({ ...d2, buyKey: B.key, sellKey: A.key, buyLabel: B.label, sellLabel: A.label });
+    if (!cands.length) return null;
+    cands.sort((a, b) => b.net - a.net);
+    const top = cands[0];
+    top.bestGrossEither = Math.max(...cands.map((c) => c.bestGross));
+    return top;
+  }
+  // Marginal traded price of DEEPSTATE in quote units, before fees: mid of tiny buy and tiny sell.
+  function tradedPriceInQuote(P) {
+    const e = 1e-6;
+    const xs = P.pool.xs;
+    const buy = pclSwap(P.pool, 1, xs[1] * e) / (xs[1] * e);      // DS per quote, fee included
+    const sell = (xs[0] * e) / pclSwap(P.pool, 0, xs[0] * e);     // DS per quote, fee included
+    const fee = P.pool.p.midFee;
+    return Math.sqrt(buy * sell) / (1 - fee);
+  }
+
+  const api = { routeTrip, bestRoute, bestPairRoute, tradedPriceInQuote, pclSwap, roundTrip, bestRoundTrip, liquidityNeeded, MIN_TRADE, fromBase, assetKey, splitReserves, decodePclParams, deepstateInQuote, lunaUsdFromPriceScale, quoteUsd, poolTvlUsd, buyCostPct, sellCostPct, spreadPct, weightedPrice, constantProductOut };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.DS_MATH = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
