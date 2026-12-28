@@ -7,8 +7,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "scripts/build-history.mjs"
-      - "js/events.js"
+      - "scripts/**"
+      - "js/**"
+      - "css/**"
+      - "config.js"
+      - "index.html"
       - ".github/workflows/history.yml"
 
 permissions:
@@ -22,21 +25,23 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: 22
-      - name: Build data/history.json
+          node-version: 24
+      - name: Build data/history.json and data/metrics.json
         run: node scripts/build-history.mjs
+      - name: Stamp automatic cache-bust version
+        run: node scripts/stamp-version.mjs
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history.json
+          git add data/history.json data/metrics.json index.html js/visuals.js
           if git diff --cached --quiet; then
             echo "No changes"
           else
-            git commit -m "Update swap, liquidity and burn history"
+            git commit -m "Update swap, liquidity and burn history and health trend"
             git pull --rebase origin main
             git push
           fi

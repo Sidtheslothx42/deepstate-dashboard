@@ -6,26 +6,31 @@
   <meta name="color-scheme" content="dark" />
   <title>DEEPSTATE Monitor · Terra phoenix-1</title>
   <meta name="description" content="Live monitor for the DEEPSTATE token on Terra 2.0: Astroport pool prices, depth, spreads, slippage and DeepState validator stats." />
-  <link rel="stylesheet" href="css/styles.css?v=8" />
+  <link rel="stylesheet" href="css/styles.css?v=793805b4b6" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.2.0/dist/chartjs-plugin-zoom.min.js" defer></script>
-  <link rel="icon" href="assets/favicon.svg?v=8" type="image/svg+xml" />
+  <link rel="icon" href="assets/favicon.svg?v=793805b4b6" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap" rel="stylesheet" />
-  <script src="config.js?v=8" defer></script>
-  <script src="js/lcd.js?v=8" defer></script>
-  <script src="js/math.js?v=8" defer></script>
-  <script src="js/data.js?v=8" defer></script>
-  <script src="js/snapshot.js?v=8" defer></script>
-  <script src="js/octopus.js?v=8" defer></script>
-  <script src="js/events.js?v=8" defer></script>
-  <script src="js/ui.js?v=8" defer></script>
-  <script src="js/visuals.js?v=8" defer></script>
-  <script src="js/routes.js?v=8" defer></script>
-  <script src="js/app.js?v=8" defer></script>
-  <script src="js/nav.js?v=8" defer></script>
+  <script src="config.js?v=793805b4b6" defer></script>
+  <script src="js/lcd.js?v=793805b4b6" defer></script>
+  <script src="js/math.js?v=793805b4b6" defer></script>
+  <script src="js/data.js?v=793805b4b6" defer></script>
+  <script src="js/snapshot.js?v=793805b4b6" defer></script>
+  <script src="js/octopus.js?v=793805b4b6" defer></script>
+  <script src="js/events.js?v=793805b4b6" defer></script>
+  <script src="js/ui.js?v=793805b4b6" defer></script>
+  <script src="js/visuals.js?v=793805b4b6" defer></script>
+  <script src="js/routes.js?v=793805b4b6" defer></script>
+  <script src="js/app.js?v=793805b4b6" defer></script>
+  <script src="js/nav.js?v=793805b4b6" defer></script>
+  <script src="js/sizing.js?v=793805b4b6" defer></script>
+  <script src="js/alerts.js?v=793805b4b6" defer></script>
+  <script src="js/lpcalc.js?v=793805b4b6" defer></script>
+  <script src="js/trends.js?v=793805b4b6" defer></script>
+  <script src="js/share.js?v=793805b4b6" defer></script>
 </head>
 <body>
   <div class="sticky-top">
@@ -43,6 +48,7 @@
         <span id="updated">Last updated: —</span>
         <span id="blockInfo" class="muted">Block —</span>
       </div>
+      <button id="shareBtn" type="button" class="btn" title="Create a snapshot image to share">Share snapshot</button>
       <button id="refreshBtn" type="button" class="btn">Refresh</button>
     </div>
   </header>
@@ -52,8 +58,10 @@
       <a href="#healthPanel" data-target="healthPanel"><span class="ni" aria-hidden="true">&#9673;</span>Overview</a>
       <a href="#routesSection" data-target="routesSection"><span class="ni" aria-hidden="true">&#8644;</span>Routes</a>
       <a href="#loopPanel" data-target="loopPanel"><span class="ni" aria-hidden="true">&#8635;</span>Loops</a>
+      <a href="#lpPanel" data-target="lpPanel"><span class="ni" aria-hidden="true">&#8776;</span>LP calc</a>
       <a href="#poolsSection" data-target="poolsSection"><span class="ni" aria-hidden="true">&#9677;</span>Pools</a>
       <a href="#historySection" data-target="historySection"><span class="ni" aria-hidden="true">&#8977;</span>History</a>
+      <a href="#trendPanel" data-target="trendPanel"><span class="ni" aria-hidden="true">&#8767;</span>Trends</a>
       <a href="#helpPanel" data-target="helpPanel"><span class="ni" aria-hidden="true">?</span>Help</a>
       <a href="#validatorPanel" data-target="validatorPanel"><span class="ni" aria-hidden="true">&#9960;</span>Validator</a>
       <a href="#verifyPanel" data-target="verifyPanel"><span class="ni" aria-hidden="true">&#10003;</span>Verify</a>
@@ -108,6 +116,7 @@
       </div>
       <div class="panel" id="loopPanel">
         <div class="panel-head"><h2>Profit loops</h2><span class="muted">Cycles that start and end in the same asset · best size · net after fees and gas</span></div>
+        <div class="alert-controls" id="alertControls"></div>
         <p class="muted small" id="loopSummary">Scanning loops…</p>
         <div id="loopResults" class="loop-results"></div>
         <p class="muted small" id="lsdNote"></p>
@@ -128,7 +137,12 @@
       </div>
     </section>
 
-    <section class="grid-2 history-grid" id="historySection">
+        <section class="panel" id="lpPanel">
+      <div class="panel-head"><h2>LP earnings calculator</h2><span class="muted">Estimates of fee earnings and impermanent loss for a deposit in one pool</span></div>
+      <div id="lpBody"></div>
+    </section>
+
+<section class="grid-2 history-grid" id="historySection">
       <div class="panel" id="networkPanel">
         <div class="panel-head"><h2>Pool network</h2><span class="muted">Tentacle thickness: pool TVL (log) · tentacle colour: traded-price gap vs DEEPSTATE/USDC.inj</span></div>
         <div id="networkMap" class="network-map"></div>
@@ -154,7 +168,21 @@
       </div>
     </section>
 
-    <section class="panel" id="liquidityPanel">
+        <section class="panel" id="trendPanel">
+      <div class="panel-head">
+        <h2>Health and spread trend</h2>
+        <div class="seg-row">
+          <div class="seg" id="trendRange"><button type="button" data-range="7d" class="active">7d</button><button type="button" data-range="30d">30d</button><button type="button" data-range="all">All</button></div>
+          <button type="button" class="btn small-btn" id="trendReset">Reset zoom</button>
+        </div>
+      </div>
+      <div id="trendStats" class="hist-stats trend-stats"></div>
+      <div class="chart-wrap" id="trendChartWrap"><canvas id="trendChart" aria-label="Health score and headline spread over time"></canvas></div>
+      <p class="muted small zoom-hint">Scroll or pinch to zoom · drag to pan · axis labels in UTC</p>
+      <p class="muted small" id="trendNote">Loading trend…</p>
+    </section>
+
+<section class="panel" id="liquidityPanel">
       <div class="panel-head"><h2>Liquidity needed to close the spread</h2><span class="muted">Where liquidity helps most · each pool vs DEEPSTATE/USDC.inj</span></div>
       <div id="bestUse" class="best-use"></div>
       <div id="liqRows" class="liq-rows"></div>
@@ -235,5 +263,17 @@
       Validator APR is an estimate from inflation and the bonded ratio. Nothing here is financial advice.
     </footer>
   </main>
+  <div class="share-dialog" id="shareDialog" hidden role="dialog" aria-modal="true" aria-label="Snapshot image">
+    <div class="share-box">
+      <div class="panel-head"><h2>Snapshot image</h2><button type="button" class="btn small-btn" id="shareClose" aria-label="Close">✕</button></div>
+      <canvas id="shareCanvas" class="share-canvas" width="1200" height="675"></canvas>
+      <div class="share-actions">
+        <a class="btn" id="shareDownload" href="#" download="deepstate-snapshot.png" hidden>Download PNG</a>
+        <button type="button" class="btn" id="shareCopy">Copy image</button>
+        <a class="btn" id="shareTweet" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet">Share on X ↗</a>
+      </div>
+      <p class="muted small" id="shareStatus"></p>
+    </div>
+  </div>
 </body>
 </html>

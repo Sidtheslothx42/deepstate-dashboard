@@ -92,3 +92,12 @@ node test/check.mjs --save   # also refreshes js/snapshot.js
 ```
 
 Read-only: the site never connects a wallet, never asks for an address, and never sends transactions. It lists only public infrastructure addresses, no personal wallets.
+
+## Iteration 9 additions
+
+- **Best trade size:** each route in the Swap route finder and each Profit loops row shows the input size that maximises net profit after fees and gas, found with a log-spaced scan from $0.10 to $100,000 refined by golden-section search, plus a small profit-by-size curve with the optimum marked. Routes use net = output value − input value − gas at current USD prices. When nothing is profitable the row shows the best size and its net, plus the break-even size if the curve crosses zero, otherwise "never profitable".
+- **Profit alerts:** opt-in toggle in the Profit loops panel. Uses browser notifications when allowed, otherwise in-page toasts. Fires once when a loop or route turns profitable above a minimum profit in USD, and does not repeat while it stays profitable. Settings are stored in localStorage only. Alerts only work while the tab is open.
+- **LP earnings calculator:** pick a pool and a deposit in USD to estimate daily, weekly and yearly fee earnings from that pool's 24h and 7d swap volume, its mid fee and the share the deposit would get. Includes an impermanent-loss curve for DEEPSTATE price moves from −90% to +500% with a slider, and a link to the pool's Astroport provide page. All figures are estimates.
+- **Health and spread trend:** each 30-minute history build appends the health score, its four components, headline spread, TVL and price to `data/metrics.json`, keeping about 90 days. The chart has 7d, 30d and All ranges plus zoom and pan, with UTC axis labels.
+- **Share snapshot:** a header button draws a branded PNG (octopus, health ring and score, price, headline spread, signal, TVL, UTC timestamp) for download or copying, with a Share on X link.
+- **Maintenance:** the workflow uses `actions/checkout@v6` and `actions/setup-node@v6` on Node 24. The cache-busting `?v=` value is a short hash of the CSS and JS files, stamped by `scripts/stamp-version.mjs` in the workflow, so it no longer needs hand bumping.

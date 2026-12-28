@@ -327,6 +327,7 @@
         '<div class="route-links"><a class="ext" target="_blank" rel="noopener" href="' + swapLink(r.from, r.to) + '">Open on Astroport ↗</a><span class="muted small">Pools: ' + poolLinks(r.steps) + "</span></div>" +
         "</div>";
     }).join("");
+    lastFinder = { routes: routes.slice(0, 8), from: ui.from, to: ui.to, inUsd };
     box.innerHTML = rows + (routes.length > 8 ? '<p class="muted small">' + (routes.length - 8) + " lower-ranked routes not shown.</p>" : "");
   }
 
@@ -353,6 +354,7 @@
         '<div class="route-num"><span class="muted">Net on $100</span><b>' + fmtUsd(l.ref100) + "</b></div>" +
         "</div>";
     }).join("");
+    lastLoops = { loops: loops.slice(0, 12) };
     box.innerHTML = rows || '<p class="muted">No loops could be priced.</p>';
     const lsdNote = document.getElementById("lsdNote");
     if (lsdNote && extra.lsd) {
@@ -365,6 +367,7 @@
   function renderAll() {
     try { renderFinder(); } catch (e) { console.warn("routes", e); }
     try { renderLoops(); } catch (e) { console.warn("loops", e); }
+    document.dispatchEvent(new CustomEvent("ds-routes"));
   }
 
   function fillSelects() {
@@ -421,5 +424,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 
-  root.DS_ROUTES = { rankRoutes, scanLoops, buildGraph, findPaths, EXTRA_POOLS, LSD_POOL, ROUTER, getExtra: () => extra, setModel: (m) => { model = m; renderAll(); } };
+  let lastFinder = null, lastLoops = null;
+  root.DS_ROUTES = { runPath, usdPrices, getModel: () => model, getLastFinder: () => lastFinder, getLastLoops: () => lastLoops, getUi: () => ({ ...ui }), rankRoutes, scanLoops, buildGraph, findPaths, EXTRA_POOLS, LSD_POOL, ROUTER, getExtra: () => extra, setModel: (m) => { model = m; renderAll(); } };
 })(typeof globalThis !== "undefined" ? globalThis : this);
