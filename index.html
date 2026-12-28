@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>DEEPSTATE Monitor · Terra phoenix-1</title>
+  <meta name="description" content="Live monitor for the DEEPSTATE token on Terra 2.0: Astroport pool prices, depth, spreads, slippage and DeepState validator stats." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="js/lcd.js" defer></script>
+  <script src="js/math.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/snapshot.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <h1>DEEPSTATE <span class="muted">Monitor</span></h1>
+        <p class="sub">Terra 2.0 · phoenix-1 · Astroport pools</p>
+      </div>
+    </div>
+    <div class="topmeta">
+      <span id="liveBadge" class="badge neutral">Connecting</span>
+      <div class="meta-lines">
+        <span id="updated">Last updated: —</span>
+        <span id="blockInfo" class="muted">Block —</span>
+      </div>
+      <button id="refreshBtn" type="button" class="btn">Refresh</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis" id="kpis" aria-label="Key figures"></section>
+
+    <section class="panel signal" id="signalPanel" aria-live="polite">
+      <div class="signal-light" id="signalLight"></div>
+      <div class="signal-body">
+        <p class="eyebrow">Cross-pool opportunity signal</p>
+        <h2 id="signalLabel">Loading…</h2>
+        <p id="signalDetail" class="muted"></p>
+      </div>
+      <div class="signal-legend">
+        <span><i class="dot green"></i>Green: simulated round trip profitable after fees + gas</span>
+        <span><i class="dot amber"></i>Amber: spread above 0.52% fee floor, not profitable after costs</span>
+        <span><i class="dot red"></i>Red: spread 3% or wider and not executable</span>
+        <span><i class="dot grey"></i>Grey: spread within the 0.52% fee floor</span>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h2>DEEPSTATE price by pool</h2><span class="muted">USD, from each pool's internal price</span></div>
+        <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+        <div id="priceCards" class="price-cards"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Pool depth</h2><span class="muted">TVL in USD, both sides valued</span></div>
+        <div class="chart-wrap short"><canvas id="tvlChart"></canvas></div>
+        <div id="depthBars" class="depth-bars"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Spread matrix</h2><span class="muted">Row price vs column price, %</span></div>
+      <div class="table-scroll"><table id="spreadTable" class="matrix"></table></div>
+      <div id="arbLine" class="arb-line muted"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Slippage by trade size</h2>
+        <div class="seg" id="slipSide">
+          <button type="button" data-side="buy" class="active">Buy DEEPSTATE</button>
+          <button type="button" data-side="sell">Sell DEEPSTATE</button>
+        </div>
+      </div>
+      <p class="muted small">Cost versus the pool's internal price, including the pool fee and price impact, from on-chain swap simulation.</p>
+      <div id="slipGrid" class="slip-grid"></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel" id="validatorPanel">
+        <div class="panel-head"><h2>DeepState validator</h2><span class="muted" id="valAddr"></span></div>
+        <div id="validatorBody" class="validator"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Supply</h2><span class="muted">CW20 total supply</span></div>
+        <div id="supplyBody" class="supply"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Addresses</h2><span class="muted">verified on phoenix-1</span></div>
+      <div class="table-scroll"><table id="addrTable"></table></div>
+    </section>
+
+    <footer class="foot muted small">
+      Read-only dashboard. Prices are each pool's Astroport concentrated-liquidity internal price (price_scale), converted to USD.
+      LUNA/USD comes from the Astroport LUNA/USDC.inj pool, ampLUNA from the Eris hub exchange rate, WBTC and PAXG from CoinGecko (CoinPaprika fallback).
+      Validator APR is an estimate from inflation and the bonded ratio. Nothing here is financial advice.
+    </footer>
+  </main>
+</body>
+</html>

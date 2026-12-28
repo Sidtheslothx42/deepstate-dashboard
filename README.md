@@ -1,0 +1,66 @@
+# DEEPSTATE Monitor
+
+A dark, glanceable dashboard for the **$DEEPSTATE** token on Terra 2.0 (phoenix-1). It reads live data in the browser from public phoenix-1 LCD endpoints and refreshes every 30 seconds. Times are shown in AWST (Perth, UTC+8).
+
+Live site: https://sidtheslothx42.github.io/deepstate-dashboard/
+
+## What it shows
+
+- **Key figures:** TVL-weighted DEEPSTATE price in USD (with a small trend line built from readings stored in your browser), LUNA price, total liquidity across the five pools, headline spread, and the DeepState validator's voting power and rank.
+- **Opportunity signal:** green when a simulated round trip between the cheapest and dearest pools is profitable after fees and estimated gas; amber when the spread is above the 0.52% fee floor (two swaps at the 0.26% mid fee) but not profitable after costs; red when the spread is 3% or wider and not executable; grey when the spread is within the fee floor. Pools under $1 TVL are left out of the headline spread.
+- **Price by pool:** each pool's Astroport concentrated-liquidity internal price (`price_scale`), normalised to USD.
+- **Pool depth:** TVL bars (log scale) and stacked reserve bars showing the DEEPSTATE side and the quote side.
+- **Spread matrix:** every pool against every other pool, colour-coded with the same thresholds.
+- **Slippage:** cost of $100, $1k and $10k buys and sells versus the pool's internal price, from on-chain swap simulation (fees and price impact included). "n/a" means the pool cannot fill that trade.
+- **Validator:** bonded LUNA, rank, commission, uptime gauge (missed blocks over the 10,000-block signing window), jailed status, delegator count, and an estimated APR.
+- **Supply:** current CW20 total supply against the 80,000,000 maximum.
+
+If every live query fails, the page falls back to an embedded snapshot and labels it with the snapshot time.
+
+## USD normalisation
+
+| Asset | Source |
+|---|---|
+| USDC.inj | treated as $1 |
+| LUNA | Astroport LUNA/USDC.inj pool `terra1heml6j6ewfmjj845vmhm27a4xt9hfgs67uv8qfsjkyza0auelyksmm6cxv` (CoinGecko fallback) |
+| ampLUNA | Eris hub `terra10788fkzah89xrdm27zkj5yvhj9x3494lxawzm5qq3vvxcqz2yzaqyd3enk` exchange rate × LUNA/USD |
+| PAXG, WBTC | CoinGecko (CoinPaprika fallback) |
+
+## Code structure
+
+The code is plain HTML/CSS/JS with no build step, split so wallet and transaction features can be added later without reworking the data layer:
+
+| File | Role |
+|---|---|
+| `config.js` | All addresses, endpoints, trade sizes and signal thresholds in one place. |
+| `js/lcd.js` | Read-only LCD client with endpoint fallback and timeouts (`get`, `smart`, `latestBlock`). |
+| `js/math.js` | Pure pool math and price normalisation (price_scale decoding, USD conversion, TVL, slippage cost, spreads). |
+| `js/data.js` | Data layer: queries pools, simulations, prices and validator stats, and returns one dashboard model. |
+| `js/snapshot.js` | Embedded fallback snapshot. |
+| `js/ui.js` | Rendering only (cards, charts, gauges, tables). |
+| `js/app.js` | Wiring: initial load, 30-second refresh, manual refresh. |
+
+A future wallet module (connect, signing) and transaction module (swaps, liquidity) can sit beside `js/lcd.js` and read addresses from `config.js`; the UI can call them without changing the query or math layers.
+
+## Addresses (verified on phoenix-1, 2026-12-28)
+
+| Item | Address |
+|---|---|
+| DEEPSTATE token (CW20, 6 decimals) | `terra13lc4xzfmzfgds5zux5pp3zuqf665akrdzwlumnjykrt850n96lvsz5y0wg` |
+| DEEPSTATE/USDC.inj pool | `terra1pxcldpxzftuzwgj8pa98dh5qfavx5anfekp6ykezpknrgcs927uq0jjpfe` |
+| DEEPSTATE/LUNA pool | `terra10d6n08rxjyv4tjw37set48czzj766zkrc3lpl5gd9qhqv7pdc7zs8lq77c` |
+| DEEPSTATE/ampLUNA pool | `terra1r4ytccxwg70607wtujh75c5gz6wmx9lq8wf8xvcwczvutvdu83dqwtqkxt` |
+| DEEPSTATE/PAXG pool | `terra1guguht7azrmxluz2fv2jwqjsyhkau8um85gj5svdw6rvrcq2l9rswagzmt` |
+| DEEPSTATE/WBTC pool | `terra1c5rnqsrw9wcyfh56jf847xwrmnr4qvnhmttcl7cd9lj7uls459csn92apr` |
+| DeepState validator | `terravaloper1re2zywqcy5j9a55mzln0c8wya35qluen2w5vnr` |
+
+## Run locally
+
+```bash
+python3 -m http.server 8765
+# open http://localhost:8765
+node test/check.mjs          # checks the data logic against the live chain
+node test/check.mjs --save   # also refreshes js/snapshot.js
+```
+
+Read-only: the site never connects a wallet or sends transactions.
