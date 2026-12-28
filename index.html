@@ -6,31 +6,36 @@
   <meta name="color-scheme" content="dark" />
   <title>DEEPSTATE Monitor · Terra phoenix-1</title>
   <meta name="description" content="Live monitor for the DEEPSTATE token on Terra 2.0: Astroport pool prices, depth, spreads, slippage and DeepState validator stats." />
-  <link rel="stylesheet" href="css/styles.css?v=793805b4b6" />
+  <link rel="stylesheet" href="css/styles.css?v=50f78cc977" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.2.0/dist/chartjs-plugin-zoom.min.js" defer></script>
-  <link rel="icon" href="assets/favicon.svg?v=793805b4b6" type="image/svg+xml" />
+  <link rel="icon" href="assets/favicon.svg?v=50f78cc977" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap" rel="stylesheet" />
-  <script src="config.js?v=793805b4b6" defer></script>
-  <script src="js/lcd.js?v=793805b4b6" defer></script>
-  <script src="js/math.js?v=793805b4b6" defer></script>
-  <script src="js/data.js?v=793805b4b6" defer></script>
-  <script src="js/snapshot.js?v=793805b4b6" defer></script>
-  <script src="js/octopus.js?v=793805b4b6" defer></script>
-  <script src="js/events.js?v=793805b4b6" defer></script>
-  <script src="js/ui.js?v=793805b4b6" defer></script>
-  <script src="js/visuals.js?v=793805b4b6" defer></script>
-  <script src="js/routes.js?v=793805b4b6" defer></script>
-  <script src="js/app.js?v=793805b4b6" defer></script>
-  <script src="js/nav.js?v=793805b4b6" defer></script>
-  <script src="js/sizing.js?v=793805b4b6" defer></script>
-  <script src="js/alerts.js?v=793805b4b6" defer></script>
-  <script src="js/lpcalc.js?v=793805b4b6" defer></script>
-  <script src="js/trends.js?v=793805b4b6" defer></script>
-  <script src="js/share.js?v=793805b4b6" defer></script>
+  <script src="config.js?v=50f78cc977" defer></script>
+  <script src="js/lcd.js?v=50f78cc977" defer></script>
+  <script src="js/math.js?v=50f78cc977" defer></script>
+  <script src="js/data.js?v=50f78cc977" defer></script>
+  <script src="js/snapshot.js?v=50f78cc977" defer></script>
+  <script src="js/octopus.js?v=50f78cc977" defer></script>
+  <script src="js/events.js?v=50f78cc977" defer></script>
+  <script src="js/ui.js?v=50f78cc977" defer></script>
+  <script src="js/visuals.js?v=50f78cc977" defer></script>
+  <script src="js/routes.js?v=50f78cc977" defer></script>
+  <script src="js/app.js?v=50f78cc977" defer></script>
+  <script src="js/nav.js?v=50f78cc977" defer></script>
+  <script src="js/sizing.js?v=50f78cc977" defer></script>
+  <script src="js/alerts.js?v=50f78cc977" defer></script>
+  <script src="js/lpcalc.js?v=50f78cc977" defer></script>
+  <script src="js/trends.js?v=50f78cc977" defer></script>
+  <script src="js/share.js?v=50f78cc977" defer></script>
+  <script src="js/planner.js?v=50f78cc977" defer></script>
+  <script src="js/rewards.js?v=50f78cc977" defer></script>
+  <script src="js/holders.js?v=50f78cc977" defer></script>
+  <script src="js/relval.js?v=50f78cc977" defer></script>
+  <script src="js/candles.js?v=50f78cc977" defer></script>
 </head>
 <body>
   <div class="sticky-top">
@@ -58,12 +63,18 @@
       <a href="#healthPanel" data-target="healthPanel"><span class="ni" aria-hidden="true">&#9673;</span>Overview</a>
       <a href="#routesSection" data-target="routesSection"><span class="ni" aria-hidden="true">&#8644;</span>Routes</a>
       <a href="#loopPanel" data-target="loopPanel"><span class="ni" aria-hidden="true">&#8635;</span>Loops</a>
+      <a href="#plannerPanel" data-target="plannerPanel"><span class="ni" aria-hidden="true">&#9878;</span>Planner</a>
       <a href="#lpPanel" data-target="lpPanel"><span class="ni" aria-hidden="true">&#8776;</span>LP calc</a>
+      <a href="#rewardsPanel" data-target="rewardsPanel"><span class="ni" aria-hidden="true">&#9733;</span>APR</a>
       <a href="#poolsSection" data-target="poolsSection"><span class="ni" aria-hidden="true">&#9677;</span>Pools</a>
       <a href="#historySection" data-target="historySection"><span class="ni" aria-hidden="true">&#8977;</span>History</a>
+      <a href="#pairsPanel" data-target="pairsPanel"><span class="ni" aria-hidden="true">&#9707;</span>Pairs</a>
+      <a href="#relPanel" data-target="relPanel"><span class="ni" aria-hidden="true">&#8646;</span>Relative</a>
       <a href="#trendPanel" data-target="trendPanel"><span class="ni" aria-hidden="true">&#8767;</span>Trends</a>
       <a href="#helpPanel" data-target="helpPanel"><span class="ni" aria-hidden="true">?</span>Help</a>
       <a href="#validatorPanel" data-target="validatorPanel"><span class="ni" aria-hidden="true">&#9960;</span>Validator</a>
+      <a href="#valTrendPanel" data-target="valTrendPanel"><span class="ni" aria-hidden="true">&#9788;</span>Val. trends</a>
+      <a href="#holdersPanel" data-target="holdersPanel"><span class="ni" aria-hidden="true">&#9783;</span>Holders</a>
       <a href="#verifyPanel" data-target="verifyPanel"><span class="ni" aria-hidden="true">&#10003;</span>Verify</a>
     </div>
   </nav>
@@ -141,6 +152,11 @@
       <div class="panel-head"><h2>LP earnings calculator</h2><span class="muted">Estimates of fee earnings and impermanent loss for a deposit in one pool</span></div>
       <div id="lpBody"></div>
     </section>
+    <section class="panel" id="rewardsPanel">
+      <div class="panel-head"><h2>Pool rewards and real APR</h2><span class="muted">Fee APR from 7-day volume plus Astroport incentive rewards, per pool</span></div>
+      <div id="rewardsBody"><p class="muted">Loading rewards…</p></div>
+    </section>
+
 
 <section class="grid-2 history-grid" id="historySection">
       <div class="panel" id="networkPanel">
@@ -168,7 +184,49 @@
       </div>
     </section>
 
-        <section class="panel" id="trendPanel">
+            <section class="panel" id="pairsPanel">
+      <div class="panel-head">
+        <h2>Pair candlesticks</h2>
+        <div class="seg-row">
+          <div class="seg" id="pairInterval"><button type="button" data-interval="3600" class="active">1h</button><button type="button" data-interval="14400">4h</button><button type="button" data-interval="86400">1d</button></div>
+          <div class="seg" id="pairRange"><button type="button" data-range="24h">24h</button><button type="button" data-range="7d" class="active">7d</button><button type="button" data-range="30d">30d</button><button type="button" data-range="all">All</button></div>
+          <div class="seg" id="pairUnit"><button type="button" data-unit="usd" class="active">USD</button><button type="button" data-unit="quote">Quote asset</button></div>
+          <button type="button" class="btn small-btn" id="pairReset">Reset zoom</button>
+        </div>
+      </div>
+      <div class="mini-grid" id="pairMinis">
+        <div class="mini-card active" data-pair="USDC"><div class="mini-head"><b>DEEPSTATE/USDC.inj</b><span class="low-badge" id="miniBadge_USDC" hidden>low activity</span></div><div class="mini-wrap"><canvas id="mini_USDC"></canvas></div><span class="muted tiny" id="miniCount_USDC"></span></div>
+        <div class="mini-card" data-pair="LUNA"><div class="mini-head"><b>DEEPSTATE/LUNA</b><span class="low-badge" id="miniBadge_LUNA" hidden>low activity</span></div><div class="mini-wrap"><canvas id="mini_LUNA"></canvas></div><span class="muted tiny" id="miniCount_LUNA"></span></div>
+        <div class="mini-card" data-pair="ampLUNA"><div class="mini-head"><b>DEEPSTATE/ampLUNA</b><span class="low-badge" id="miniBadge_ampLUNA" hidden>low activity</span></div><div class="mini-wrap"><canvas id="mini_ampLUNA"></canvas></div><span class="muted tiny" id="miniCount_ampLUNA"></span></div>
+        <div class="mini-card" data-pair="WBTC"><div class="mini-head"><b>DEEPSTATE/WBTC</b><span class="low-badge" id="miniBadge_WBTC" hidden>low activity</span></div><div class="mini-wrap"><canvas id="mini_WBTC"></canvas></div><span class="muted tiny" id="miniCount_WBTC"></span></div>
+        <div class="mini-card" data-pair="PAXG"><div class="mini-head"><b>DEEPSTATE/PAXG</b><span class="low-badge" id="miniBadge_PAXG" hidden>low activity</span></div><div class="mini-wrap"><canvas id="mini_PAXG"></canvas></div><span class="muted tiny" id="miniCount_PAXG"></span></div>
+      </div>
+      <div class="pair-big-head">
+        <div class="seg pair-tabs" id="pairTabs"><button type="button" data-pair="USDC" class="active">USDC.inj</button><button type="button" data-pair="LUNA">LUNA</button><button type="button" data-pair="ampLUNA">ampLUNA</button><button type="button" data-pair="WBTC">WBTC</button><button type="button" data-pair="PAXG">PAXG</button></div>
+        <h3 class="sub-h" id="pairChartTitle">DEEPSTATE/USDC.inj · USD</h3>
+        <span class="low-badge" id="pairLowBadge" hidden>low activity</span>
+      </div>
+      <div class="chart-wrap" id="pairChartWrap"><canvas id="pairChart" aria-label="Candlesticks for the selected pair"></canvas></div>
+      <div class="chart-wrap vol-wrap" id="pairVolWrap"><canvas id="pairVolChart" aria-label="Volume for the selected pair"></canvas></div>
+      <p class="muted small zoom-hint">Scroll or pinch to zoom · drag to pan · times in UTC</p>
+      <p class="muted small" id="pairInfo">Loading pair history…</p>
+    </section>
+
+    <section class="panel" id="relPanel">
+      <div class="panel-head">
+        <h2>Relative price</h2>
+        <div class="seg-row">
+          <div class="seg" id="relUnit"><button type="button" data-unit="LUNA" class="active">LUNA</button><button type="button" data-unit="WBTC">BTC</button><button type="button" data-unit="PAXG">Gold</button></div>
+          <div class="seg" id="relRange"><button type="button" data-range="7d">7d</button><button type="button" data-range="30d" class="active">30d</button><button type="button" data-range="all">All</button></div>
+          <button type="button" class="btn small-btn" id="relReset">Reset zoom</button>
+        </div>
+      </div>
+      <div id="relStats" class="hist-stats rel-stats"></div>
+      <div class="chart-wrap" id="relChartWrap"><canvas id="relChart" aria-label="DEEPSTATE priced in LUNA, BTC or Gold"></canvas></div>
+      <p class="muted small zoom-hint">Scroll or pinch to zoom · drag to pan · dates in UTC</p>
+      <p class="muted small" id="relNote">Loading…</p>
+    </section>
+<section class="panel" id="trendPanel">
       <div class="panel-head">
         <h2>Health and spread trend</h2>
         <div class="seg-row">
@@ -180,6 +238,11 @@
       <div class="chart-wrap" id="trendChartWrap"><canvas id="trendChart" aria-label="Health score and headline spread over time"></canvas></div>
       <p class="muted small zoom-hint">Scroll or pinch to zoom · drag to pan · axis labels in UTC</p>
       <p class="muted small" id="trendNote">Loading trend…</p>
+    </section>
+
+    <section class="panel" id="plannerPanel">
+      <div class="panel-head"><h2>Spread fix planner</h2><span class="muted">The trade that brings each pool's traded DEEPSTATE price in line with the deepest pool</span></div>
+      <div id="plannerBody"><p class="muted">Loading pool data…</p></div>
     </section>
 
 <section class="panel" id="liquidityPanel">
@@ -251,7 +314,26 @@
       </div>
     </section>
 
-    <section class="panel" id="verifyPanel">
+    <section class="panel" id="valTrendPanel">
+      <div class="panel-head">
+        <h2>Validator trends</h2>
+        <div class="seg-row">
+          <div class="seg" id="valMetric"><button type="button" data-metric="bonded" class="active">Bonded</button><button type="button" data-metric="delegators">Delegators</button><button type="button" data-metric="rank">Rank</button><button type="button" data-metric="commission">Commission</button><button type="button" data-metric="uptime">Uptime</button></div>
+          <div class="seg" id="valRange"><button type="button" data-range="7d" class="active">7d</button><button type="button" data-range="30d">30d</button><button type="button" data-range="all">All</button></div>
+          <button type="button" class="btn small-btn" id="valReset">Reset zoom</button>
+        </div>
+      </div>
+      <div class="chart-wrap" id="valTrendWrap"><canvas id="valTrendChart" aria-label="Validator trends"></canvas></div>
+      <p class="muted small zoom-hint">Scroll or pinch to zoom · drag to pan · times in UTC</p>
+      <p class="muted small" id="valTrendNote">Loading…</p>
+    </section>
+
+        <section class="panel" id="holdersPanel">
+      <div class="panel-head"><h2>Holder distribution</h2><span class="muted">DEEPSTATE holders by balance, concentration and the top 25</span></div>
+      <div id="holdersBody"><p class="muted">Loading holder data…</p></div>
+    </section>
+
+<section class="panel" id="verifyPanel">
       <div class="panel-head"><h2>Verify it yourself</h2><span class="muted">Public infrastructure addresses only, with a copy button and an explorer link</span></div>
       <div class="table-scroll"><table id="verifyTable"></table></div>
       <div id="verifyLinks" class="verify-links"></div>

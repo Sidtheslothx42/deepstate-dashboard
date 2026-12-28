@@ -17,7 +17,7 @@ for (const [key, addr] of contracts) {
   console.log(key, JSON.stringify(coverage[key]), "records", r.records.length);
 }
 const records = E.dedupe(all);
-const quoteHistory = await E.fetchQuoteHistory(8);
+const quoteHistory = await E.fetchQuoteHistory(90); // 90 days so relative prices can be backfilled
 const out = {
   generatedAt: new Date().toISOString(),
   tokenCreatedAt: cfg.token.createdAt || null,
@@ -59,6 +59,32 @@ try {
     tvl: r2(m.totalTvl, 2),
     price: m.refPrice != null ? Number(m.refPrice.toPrecision(8)) : null,
     signal: m.signal && m.signal.level ? m.signal.level : null,
+  };
+  // Validator trend fields.
+  const v = m.validator || {};
+  pt.val = {
+    bonded: r2(v.tokensLuna, 2),
+    delegators: v.delegators ?? null,
+    rank: v.rank ?? null,
+    commission: v.commission != null ? r2(v.commission * 100, 3) : null,
+    uptime: r2(v.uptimePct, 3),
+  };
+  // Per-pool reserves and traded prices (USD and quote units) for relative charts and pair candles.
+  pt.pools = {};
+  for (const p of m.pools || []) {
+    if (p.deepstate == null) continue;
+    pt.pools[p.key] = {
+      ds: r2(p.deepstate, 4),
+      quote: p.quoteAmount != null ? Number(p.quoteAmount.toPrecision(8)) : null,
+      usd: p.tradedUsd != null ? Number(p.tradedUsd.toPrecision(8)) : null,
+      inQuote: p.tradedUsd != null && p.quoteUsd ? Number((p.tradedUsd / p.quoteUsd).toPrecision(8)) : null,
+    };
+  }
+  const ext = (m.external && m.external.values) || {};
+  pt.quotes = {
+    LUNA: m.lunaUsd != null ? Number(m.lunaUsd.toPrecision(8)) : null,
+    WBTC: ext["wrapped-bitcoin"] != null ? Number(ext["wrapped-bitcoin"].toPrecision(8)) : null,
+    PAXG: ext["pax-gold"] != null ? Number(ext["pax-gold"].toPrecision(8)) : null,
   };
   if (pt.score != null) {
     // Replace a snapshot taken within the last 10 minutes (manual reruns), otherwise append.

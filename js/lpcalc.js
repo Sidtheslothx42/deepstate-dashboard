@@ -115,6 +115,7 @@
         '<div class="seg" id="lpQuick"><button type="button" data-amt="10">$10</button><button type="button" data-amt="100" class="active">$100</button><button type="button" data-amt="1000">$1k</button></div>' +
         "</div>" +
         '<div class="lp-cards" id="lpCards"></div>' +
+        '<div class="lp-cards lp-rewards" id="lpRewards"></div>' +
         '<div class="lp-il">' +
         '<div class="lp-il-head"><h3>Impermanent loss estimate</h3><label class="il-slider">DEEPSTATE price move <input id="ilRange" type="range" min="-90" max="500" step="1" value="0"><output id="ilOut"></output></label></div>' +
         '<div class="chart-wrap il-wrap"><canvas id="ilChart" aria-label="Impermanent loss by price move"></canvas></div>' +
@@ -146,6 +147,16 @@
       '<div class="lp-card"><span class="muted">Price move</span><b>' + (move > 0 ? "+" : move < 0 ? "−" : "") + Math.abs(move) + '%</b><span class="muted small">DEEPSTATE vs ' + esc(pool.quote === "USDC" ? "USDC.inj" : pool.quote) + "</span></div>" +
       '<div class="lp-card"><span class="muted">Impermanent loss</span><b class="' + (ilv < -0.005 ? "down" : "") + '">' + (ilv < 0 ? "−" : "") + Math.abs(ilv).toFixed(2) + '%</b><span class="muted small">vs holding both assets</span></div>' +
       '<div class="lp-card"><span class="muted">Value gap on deposit</span><b>' + fmtUsd((hold * ilv) / 100, 2) + '</b><span class="muted small">estimate, before fees earned</span></div>';
+    const rwBox = host.querySelector("#lpRewards");
+    if (rwBox) {
+      const rr = root.DS_REWARDS && root.DS_REWARDS.aprs ? root.DS_REWARDS.aprs().find((x) => x.key === pool.key) : null;
+      if (rr) {
+        const rew = rr.rewardApr != null && yearly != null && deposit > 0 ? deposit * rr.rewardApr / 100 : null;
+        rwBox.innerHTML = '<div class="lp-card"><span class="muted">Fee APR (est.)</span><b>' + (rr.feeApr == null ? "—" : rr.feeApr.toFixed(2) + "%") + '</b><span class="muted small">from 7d volume</span></div>' +
+          '<div class="lp-card"><span class="muted">Reward APR</span><b>' + (rr.rewardApr == null ? "—" : rr.rewardApr.toFixed(2) + "%") + '</b><span class="muted small">' + (rr.rewardApr === 0 ? "no incentives on this pool" : rr.rewardNote || "Astroport incentives") + '</span></div>' +
+          '<div class="lp-card earn"><span class="muted">Est. yearly fees + rewards</span><b>' + (yearly == null ? "—" : fmtUsd(yearly + (rew || 0), yearly + (rew || 0) < 1 ? 4 : 2)) + '</b><span class="muted small">total APR ' + (rr.total == null ? "—" : rr.total.toFixed(2) + "%") + '</span></div>';
+      }
+    }
     host.querySelector("#lpProvide").href = "https://app.astroport.fi/pools/" + pool.address + "/provide";
     host.querySelector("#lpNote").textContent = "Estimates only. Fees = volume × the pool's mid fee (" + (fee * 100).toFixed(2) + "%" + (outFee != null ? ", rising toward " + (outFee * 100).toFixed(2) + "% when the pool is imbalanced" : "") + ") × your share after the deposit. Yearly uses the 7-day average. Impermanent loss uses the standard 50/50 formula, an approximation for concentrated pools. Past volume does not predict future volume.";
     drawIL(host.querySelector("#ilChart"));

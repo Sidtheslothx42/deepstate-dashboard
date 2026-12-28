@@ -31,13 +31,15 @@ jobs:
           node-version: 24
       - name: Build data/history.json and data/metrics.json
         run: node scripts/build-history.mjs
+      - name: Build data/holders.json
+        run: node scripts/build-holders.mjs
       - name: Stamp automatic cache-bust version
         run: node scripts/stamp-version.mjs
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history.json data/metrics.json index.html js/visuals.js
+          git add data/history.json data/metrics.json data/holders.json index.html js/visuals.js
           if git diff --cached --quiet; then
             echo "No changes"
           else
