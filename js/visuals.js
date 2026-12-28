@@ -100,35 +100,109 @@
     if (!P) return null;
     return P[a + "|" + b] || P[b + "|" + a] || null;
   }
+  // ---------- Brand octopus centre ----------
+  // The DeepState brand octopus (traced to SVG, js/octopus.js) sits in the centre.
+  // Five tentacles flow from it to the five pools: thickness = pool TVL (log), colour = traded-price gap vs USDC.inj.
+  function tentaclePath(pts, w0, w1) {
+    const L = [], R = [];
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      let tx = b.x - a.x, ty = b.y - a.y;
+      const len = Math.hypot(tx, ty) || 1;
+      tx /= len; ty /= len;
+      const k = i / (n - 1);
+      const w = (w0 + (w1 - w0) * Math.pow(k, 0.85)) / 2;
+      L.push({ x: pts[i].x - ty * w, y: pts[i].y + tx * w });
+      R.push({ x: pts[i].x + ty * w, y: pts[i].y - tx * w });
+    }
+    const f = (p) => p.x.toFixed(1) + " " + p.y.toFixed(1);
+    let d = "M " + f(L[0]);
+    for (let i = 1; i < n; i++) d += " L " + f(L[i]);
+    const tip = pts[n - 1], prev = pts[n - 2];
+    d += " Q " + f({ x: tip.x + (tip.x - prev.x) * 0.8, y: tip.y + (tip.y - prev.y) * 0.8 }) + " " + f(R[n - 1]);
+    for (let i = n - 2; i >= 0; i--) d += " L " + f(R[i]);
+    return d + " Z";
+  }
+  function bez(p0, p1, p2, p3, n) {
+    const out = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, u = 1 - t;
+      out.push({ x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x, y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y });
+    }
+    return out;
+  }
+  // Inline brand octopus placed with its centre at (cx, cy), width w. prefix keeps ids unique per placement.
+  function brandOctopus(cx, cy, w, prefix, cls) {
+    const O = root.DS_OCTOPUS;
+    if (!O) return "";
+    const s = w / 681;
+    const tx = cx - (681 * s) / 2, ty = cy - (606 * s) / 2;
+    return '<g class="' + (cls || "brand-oct") + '" transform="translate(' + tx.toFixed(2) + " " + ty.toFixed(2) + ") scale(" + s.toFixed(4) + ')">' +
+      '<g transform="' + O.transform + '" fill="#e6e9ee">' + O.body.map((d) => '<path d="' + d + '"/>').join("") + "</g>" +
+      '<g transform="' + O.transform + '" class="brand-eyes" fill="#e0242f">' + O.eyes.map((d) => '<path d="' + d + '"/>').join("") + "</g></g>";
+  }
   function renderNetwork(m) {
     const el = document.getElementById("networkMap");
     if (!el || !m) return;
-    const W = 640, H = 440, cx = W / 2, cy = H / 2 + 6;
+    const W = 640, H = 500, cx = W / 2, cy = 215;
     const pools = m.pools;
     const tvls = pools.map((p) => Math.max(p.tvlUsd || 0, 0.001));
     const lg = (v) => Math.log10(Math.max(v, 0.001));
     const lo = Math.min(...tvls.map(lg)), hi = Math.max(...tvls.map(lg));
-    const thick = (v) => { const k = hi > lo ? (lg(v) - lo) / (hi - lo) : 1; return 2 + 12 * k; };
-    let edges = "", nodes = "";
-    pools.forEach((p, i) => {
+    const thick = (v) => { const k = hi > lo ? (lg(v) - lo) / (hi - lo) : 1; return 6 + 16 * k; };
+    const pos = pools.map((p, i) => {
       const ang = -Math.PI / 2 + (2 * Math.PI * i) / pools.length;
-      const rx = 225, ry = 160;
-      const x = cx + rx * Math.cos(ang), y = cy + ry * Math.sin(ang);
+      return { x: cx + 236 * Math.cos(ang), y: cy + 158 * Math.sin(ang) + 10, r: 0 };
+    });
+    let tent = "", nodes = "";
+    pools.forEach((p, i) => {
+      const P = pos[i];
       const e = p.key === "USDC" ? null : pairLevel(m, p.key, "USDC");
       const lvl = p.key === "USDC" ? "ref" : e ? e.level : "grey";
-      const col = lvl === "ref" ? "#4c8dff" : LEVEL_COLORS[lvl] || "#6b7689";
+      const col = lvl === "ref" ? "#d9dde4" : LEVEL_COLORS[lvl] || "#6b7689";
       const gap = p.key !== "USDC" && m.routes && m.routes.traded && m.routes.traded[p.key] != null && m.routes.traded.USDC != null ? M().spreadPct(m.routes.traded[p.key], m.routes.traded.USDC) : null;
       const tip = p.label + " · TVL " + fmtUsd(p.tvlUsd) + " · traded " + fmtPrice(p.tradedUsd != null ? p.tradedUsd : p.priceUsd) + (p.key === "USDC" ? " · reference pool" : gap != null ? " · gap vs USDC.inj " + gap.toFixed(2) + "%" : "");
-      edges += '<line class="net-edge" x1="' + cx + '" y1="' + cy + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + col + '" stroke-width="' + thick(p.tvlUsd || 0).toFixed(1) + '" data-tip="' + esc(tip) + '"><title>' + esc(tip) + "</title></line>";
-      const r = 30 + 10 * ((thick(p.tvlUsd || 0) - 2) / 12);
-      nodes += '<g class="net-node" tabindex="0" data-tip="' + esc(tip) + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#111827" stroke="' + (POOL_COLORS[p.key] || "#8b97ad") + '" stroke-width="3"/>' +
-        '<text x="' + x.toFixed(1) + '" y="' + (y - 2).toFixed(1) + '" text-anchor="middle" class="net-q">' + esc(quoteName(p.key)) + "</text>" +
-        '<text x="' + x.toFixed(1) + '" y="' + (y + 14).toFixed(1) + '" text-anchor="middle" class="net-tvl">' + fmtUsd(p.tvlUsd) + "</text><title>" + esc(tip) + "</title></g>";
+      const w = thick(p.tvlUsd || 0);
+      P.r = 30 + 10 * ((w - 6) / 16);
+      const dx = P.x - cx, dy = P.y - cy, dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist, uy = dy / dist;
+      // start hidden under the octopus body so the tentacle appears to flow out of it
+      const base = { x: cx + ux * 40, y: cy + 20 + uy * 30 };
+      const end = { x: P.x - ux * (P.r - 2), y: P.y - uy * (P.r - 2) };
+      const side = i % 2 === 0 ? 1 : -1;
+      const bend = 30 * side;
+      const c1 = { x: base.x + (end.x - base.x) * 0.35 - uy * bend, y: base.y + (end.y - base.y) * 0.35 + ux * bend };
+      const c2 = { x: base.x + (end.x - base.x) * 0.72 + uy * bend * 0.7, y: base.y + (end.y - base.y) * 0.72 - ux * bend * 0.7 };
+      const pts = bez(base, c1, c2, end, 40);
+      const d = tentaclePath(pts, w + 8, Math.max(3.5, w * 0.45));
+      let cups = "";
+      for (let k = 14; k < 38; k += 4) {
+        const a = pts[k];
+        const b = pts[Math.min(pts.length - 1, k + 1)];
+        let tx = b.x - a.x, ty = b.y - a.y; const len = Math.hypot(tx, ty) || 1; tx /= len; ty /= len;
+        const off = Math.max(1.5, w * 0.28);
+        const rr = Math.max(1.1, w * 0.13);
+        cups += '<circle cx="' + (a.x - ty * off).toFixed(1) + '" cy="' + (a.y + tx * off).toFixed(1) + '" r="' + rr.toFixed(1) + '" fill="rgba(5,5,5,0.45)"/>';
+        cups += '<circle cx="' + (a.x + ty * off).toFixed(1) + '" cy="' + (a.y - tx * off).toFixed(1) + '" r="' + rr.toFixed(1) + '" fill="rgba(5,5,5,0.45)"/>';
+      }
+      tent += '<g class="oct-tent" style="animation-delay:' + (-i * 0.9).toFixed(1) + 's">' +
+        '<path class="net-edge oct-tent-fill" d="' + d + '" fill="' + col + '" fill-opacity="0.9" data-tip="' + esc(tip) + '"><title>' + esc(tip) + "</title></path>" +
+        '<g pointer-events="none">' + cups + "</g></g>";
+      nodes += '<g class="net-node" tabindex="0" data-tip="' + esc(tip) + '"><circle cx="' + P.x.toFixed(1) + '" cy="' + P.y.toFixed(1) + '" r="' + P.r.toFixed(1) + '" fill="#0b0b0d" stroke="' + (POOL_COLORS[p.key] || "#8b97ad") + '" stroke-width="3"/>' +
+        '<text x="' + P.x.toFixed(1) + '" y="' + (P.y - 2).toFixed(1) + '" text-anchor="middle" class="net-q">' + esc(quoteName(p.key)) + "</text>" +
+        '<text x="' + P.x.toFixed(1) + '" y="' + (P.y + 14).toFixed(1) + '" text-anchor="middle" class="net-tvl">' + fmtUsd(p.tvlUsd) + "</text><title>" + esc(tip) + "</title></g>";
     });
-    el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pool network map">' + edges + nodes +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="52" fill="#1a1020" stroke="#e5484d" stroke-width="3"/>' +
-      '<text x="' + cx + '" y="' + (cy - 2) + '" text-anchor="middle" class="net-center">DEEPSTATE</text>' +
-      '<text x="' + cx + '" y="' + (cy + 16) + '" text-anchor="middle" class="net-tvl">' + fmtPrice(m.refPrice) + "</text></svg>";
+    const label = '<g class="oct-label"><rect x="' + (cx - 64) + '" y="' + (H - 48) + '" width="128" height="40" rx="6" fill="rgba(5,5,5,0.9)" stroke="#3a3a40"/>' +
+      '<text x="' + cx + '" y="' + (H - 31) + '" text-anchor="middle" class="net-center">DEEPSTATE</text>' +
+      '<text x="' + cx + '" y="' + (H - 15) + '" text-anchor="middle" class="net-tvl">' + fmtPrice(m.refPrice) + "</text></g>";
+    el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pool network map: the DeepState octopus with tentacles reaching each pool">' +
+      '<defs><radialGradient id="octGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(193,18,31,0.22)"/><stop offset="0.55" stop-color="rgba(120,120,130,0.06)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>' +
+      '<filter id="octShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000" flood-opacity="0.8"/></filter></defs>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="170" fill="url(#octGlow)"/>' +
+      tent + nodes +
+      '<g filter="url(#octShadow)">' + '<g class="oct-idle">' + brandOctopus(cx, cy, 190, "net", "brand-oct") + '</g>' + "</g>" +
+      label + "</svg>";
   }
   function bindTips() {
     const map = document.getElementById("networkMap");
@@ -221,7 +295,7 @@
       options: {
         responsive: true, maintainAspectRatio: false, animation: reduced ? false : { duration: 500 }, parsing: false,
         interaction: { mode: "nearest", intersect: false },
-        plugins: { legend: { labels: { color: "#c3ccdd", boxWidth: 18, font: { size: 11 } } }, tooltip: { callbacks: { title: (it) => "$" + fmtNum(it[0].parsed.x, 2) + " trade", label: (c) => c.dataset.label + ": " + (c.parsed.y == null ? "cannot fill" : c.parsed.y.toFixed(2) + "% impact") } } },
+        plugins: { legend: { labels: { color: "#c3ccdd", boxWidth: 18, font: { size: 11 } } }, tooltip: { callbacks: { title: (it) => "$" + fmtNum(it[0].parsed.x, 2) + " trade", label: (c) => c.dataset.label + ": " + (c.parsed.y == null ? "cannot fill" : c.parsed.y.toFixed(2) + "% impact") } }, ...zoomOpts("xy") },
         scales: {
           x: { type: "logarithmic", min: 1, max: 10000, title: { display: true, text: "Trade size (USD)", color: "#8b97ad" }, ticks: { color: "#8b97ad", callback: (v) => { const n = Number(v); return [1, 10, 100, 1000, 10000].includes(n) ? "$" + fmtNum(n, 0) : ""; } }, grid: { color: "#1b2436" } },
           y: { type: "logarithmic", min: 0.1, max: 100, title: { display: true, text: "Price impact + fee (%)", color: "#8b97ad" }, ticks: { color: "#8b97ad", callback: (v) => [0.1, 1, 10, 100].includes(Number(v)) ? v + "%" : "" }, grid: { color: "#1b2436" } },
@@ -298,7 +372,7 @@
       const meta = chart.getDatasetMeta(di);
       const xs = chart.scales.x, ys = chart.scales.y;
       const ctx = chart.ctx;
-      const w = Math.max(3, Math.min(18, (xs.width / Math.max(1, chart.data.labels.length)) * 0.6));
+      const w = Math.max(3, Math.min(18, Math.abs(xs.getPixelForValue((candlePlugin.bucketMs || 3600000)) - xs.getPixelForValue(0)) * 0.6));
       ctx.save();
       meta.data.forEach((el, i) => {
         const r = chart.data.datasets[di].data[i];
@@ -315,16 +389,64 @@
     },
   };
 
+  // ---------- Price history with zoom, pan, volume pane and range brush ----------
+  let histScale = "lin";
+  let histView = null; // {min, max} in ms when zoomed
+  const RANGE_SEC = { "24h": 86400, "7d": 7 * 86400, "30d": 30 * 86400 };
+  function historyStart(now) {
+    if (histRange === "all") {
+      const ts = hist.records.filter((r) => r.kind === "swap").map((r) => r.t);
+      const first = ts.length ? Math.min(...ts) : now - 30 * 86400;
+      return Math.min(first - 3600, now - 86400);
+    }
+    return now - RANGE_SEC[histRange];
+  }
+  function bucketFor(span) {
+    if (span <= 2 * 86400) return 3600;
+    if (span <= 10 * 86400) return 6 * 3600;
+    if (span <= 45 * 86400) return 86400;
+    return 2 * 86400;
+  }
+  function fmtTick(ms, spanSec) {
+    const t = awst(ms / 1000); // dd/mm hh:mm
+    return spanSec <= 2 * 86400 ? t.slice(0, 5) + " " + t.slice(6) : t.slice(0, 5);
+  }
+  const zoomAvailable = () => !!(root.Chart && root.Chart.registry && root.Chart.registry.plugins.get("zoom"));
+
+  function zoomOpts(axis, onChange) {
+    if (!zoomAvailable()) return {};
+    return { zoom: {
+      pan: { enabled: true, mode: axis, onPanComplete: onChange },
+      zoom: { wheel: { enabled: true, speed: 0.08 }, pinch: { enabled: true }, mode: axis, onZoomComplete: onChange },
+      limits: { [axis]: { minRange: undefined } },
+    } };
+  }
+
+  // Rescale the price axis to points visible in the current x window.
+  function rescaleY(chart, pts, logScale) {
+    const ox = chart.options.scales.x || {};
+    const xs = { min: ox.min != null ? ox.min : chart.scales.x.min, max: ox.max != null ? ox.max : chart.scales.x.max };
+    const vis = pts.filter((p) => p.x >= xs.min && p.x <= xs.max && p.y > 0);
+    if (!vis.length) return;
+    let lo = Math.min(...vis.map((p) => p.lo != null ? p.lo : p.y));
+    let hi = Math.max(...vis.map((p) => p.hi != null ? p.hi : p.y));
+    if (lo === hi) { lo *= 0.995; hi *= 1.005; }
+    const pad = (hi - lo) * 0.08;
+    const y = chart.options.scales.y;
+    if (logScale) { y.min = lo * 0.97; y.max = hi * 1.03; }
+    else { y.min = Math.max(0, lo - pad); y.max = hi + pad; }
+  }
+
   function renderHistory() {
     const cv = document.getElementById("histChart");
     const note = document.getElementById("histNote");
     const stats = document.getElementById("histStats");
     if (!cv || !hist || !root.Chart) return;
-    const span = histRange === "24h" ? 86400 : 7 * 86400;
     const now = Date.now() / 1000;
-    const start = now - span;
+    const start = historyStart(now);
+    const span = now - start;
     const swaps = hist.records.filter((r) => r.kind === "swap" && r.t >= start).map((r) => ({ ...r, ...swapUsd(r) })).filter((r) => r.price != null);
-    const bucket = histRange === "24h" ? 3600 : 6 * 3600;
+    const bucket = bucketFor(span);
     const nb = Math.ceil(span / bucket);
     const b0 = Math.floor(start / bucket) * bucket;
     const vol = new Array(nb + 1).fill(0);
@@ -336,53 +458,185 @@
       if (!c) ohlc[i] = { o: s.price, h: s.price, l: s.price, c: s.price };
       else { c.h = Math.max(c.h, s.price); c.l = Math.min(c.l, s.price); c.c = s.price; }
     }
-    const labels = vol.map((_, i) => awst(b0 + i * bucket));
     const totalVol = swaps.reduce((a, s) => a + (s.vol || 0), 0);
     const buys = swaps.filter((s) => s.side === "buy").length;
-    stats.innerHTML = '<div><span class="muted">Swaps ' + histRange + '</span><b>' + swaps.length + '</b><span class="muted small">' + buys + " buys · " + (swaps.length - buys) + " sells</span></div>" +
-      '<div><span class="muted">Volume ' + histRange + '</span><b>' + fmtUsd(totalVol) + '</b><span class="muted small">quote side, USD</span></div>' +
+    const rangeLabel = histRange === "all" ? "all" : histRange;
+    stats.innerHTML = '<div><span class="muted">Swaps ' + rangeLabel + '</span><b>' + swaps.length + '</b><span class="muted small">' + buys + " buys · " + (swaps.length - buys) + " sells</span></div>" +
+      '<div><span class="muted">Volume ' + rangeLabel + '</span><b>' + fmtUsd(totalVol) + '</b><span class="muted small">quote side, USD</span></div>' +
       '<div><span class="muted">Last swap</span><b>' + (swaps.length ? fmtPrice(swaps[swaps.length - 1].price) : "—") + '</b><span class="muted small">' + (swaps.length ? ago(swaps[swaps.length - 1].t) : "none in window") + "</span></div>";
-    const datasets = [{ type: "bar", label: "Volume (USD)", data: vol.map((v, i) => ({ x: i, y: v })), backgroundColor: "rgba(76, 141, 255, 0.35)", yAxisID: "v", order: 3, barPercentage: 0.9, categoryPercentage: 1 }];
+
+    const xMin = histView ? histView.min : start * 1000;
+    const xMax = histView ? histView.max : now * 1000;
+    const pricePts = [];
+    const datasets = [];
     if (histStyle === "line") {
       for (const p of C().pools) {
-        const pts = swaps.filter((s) => s.pool === p.key).map((s) => ({ x: (s.t - b0) / bucket - 0.5, y: s.price, s }));
+        const pts = swaps.filter((s) => s.pool === p.key).map((s) => ({ x: s.t * 1000, y: s.price, s }));
+        pricePts.push(...pts);
         if (pts.length) datasets.push({ type: "line", label: quoteName(p.key), data: pts, borderColor: POOL_COLORS[p.key], backgroundColor: POOL_COLORS[p.key], pointRadius: 3, borderWidth: 1.5, showLine: true, tension: 0.15, yAxisID: "y", order: 1 });
       }
-      // combined line through all swaps in time order, faint
-      datasets.push({ type: "line", label: "All pools", data: swaps.map((s) => ({ x: (s.t - b0) / bucket - 0.5, y: s.price })), borderColor: "rgba(230, 236, 245, 0.35)", pointRadius: 0, borderWidth: 1, yAxisID: "y", order: 2 });
+      const all = swaps.map((s) => ({ x: s.t * 1000, y: s.price }));
+      datasets.push({ type: "line", label: "All pools", data: all, borderColor: "rgba(230, 236, 245, 0.35)", pointRadius: 0, borderWidth: 1, yAxisID: "y", order: 2 });
     } else {
       const cs = [];
-      ohlc.forEach((c, i) => { if (c) cs.push({ x: i, y: c.c, o: c.o, h: c.h, l: c.l, c: c.c }); });
+      ohlc.forEach((c, i) => { if (c) { const x = (b0 + i * bucket + bucket / 2) * 1000; cs.push({ x, y: c.c, o: c.o, h: c.h, l: c.l, c: c.c, lo: c.l, hi: c.h }); } });
+      pricePts.push(...cs);
       datasets.push({ type: "scatter", candle: true, label: "Price (USD)", data: cs, pointRadius: 0, pointHoverRadius: 4, yAxisID: "y", order: 1 });
     }
+    candlePlugin.bucketMs = bucket * 1000;
+
+    const mobile = root.innerWidth < 600;
+    const xTicks = (spanSec) => ({ color: "#9aa3b3", maxTicksLimit: mobile ? 4 : 8, maxRotation: 0, autoSkip: true, callback: (v) => fmtTick(v, spanSec) });
+
     if (charts.hist) charts.hist.destroy();
+    const onChange = ({ chart }) => {
+      histView = { min: chart.scales.x.min, max: chart.scales.x.max };
+      rescaleY(chart, pricePts, histScale === "log");
+      chart.update("none");
+      if (charts.vol) { charts.vol.options.scales.x.min = chart.scales.x.min; charts.vol.options.scales.x.max = chart.scales.x.max; charts.vol.update("none"); }
+      drawBrush();
+    };
     charts.hist = new root.Chart(cv, {
       plugins: [candlePlugin],
-      data: { labels, datasets },
+      data: { datasets },
       options: {
-        responsive: true, maintainAspectRatio: false, animation: reduced ? false : { duration: 500 },
+        responsive: true, maintainAspectRatio: false, animation: false,
         plugins: {
-          legend: { labels: { color: "#c3ccdd", boxWidth: 14, font: { size: 11 }, filter: (l) => l.text !== "All pools" } },
+          legend: { labels: { color: "#d5d9e0", boxWidth: 14, font: { size: 11 } , filter: (l) => l.text !== "All pools" } },
           tooltip: { callbacks: {
-            title: (it) => it[0].dataset.type === "bar" ? labels[it[0].parsed.x] + " AWST" : "",
+            title: (it) => awst(it[0].parsed.x / 1000) + " AWST",
             label: (c) => {
-              if (c.dataset.type === "bar") return "Volume " + fmtUsd(c.parsed.y);
               if (c.dataset.candle) { const r = c.raw; return "O " + fmtPrice(r.o) + " H " + fmtPrice(r.h) + " L " + fmtPrice(r.l) + " C " + fmtPrice(r.c); }
               const s = c.raw.s;
-              return s ? quoteName(s.pool) + " " + s.side + " · " + fmtPrice(s.price) + " · " + fmtUsd(s.vol) + " · " + awst(s.t) + " AWST" : "";
+              return s ? quoteName(s.pool) + " " + s.side + " · " + fmtPrice(s.price) + " · " + fmtUsd(s.vol) : "";
             },
           } },
+          ...zoomOpts("x", onChange),
         },
         scales: {
-          x: { type: "linear", min: -0.5, max: nb + 0.5, ticks: { color: "#8b97ad", maxTicksLimit: histRange === "24h" ? 8 : 7, callback: (v) => { const i = Math.round(v + 0.5); return labels[i] ? (histRange === "24h" ? labels[i].slice(6) : labels[i].slice(0, 5)) : ""; } }, grid: { color: "#1b2436" } },
-          y: { position: "left", beginAtZero: false, ticks: { color: "#8b97ad", callback: (v) => "$" + Number(v).toPrecision(4) }, grid: { color: "#1b2436" } },
-          v: { position: "right", beginAtZero: true, grid: { display: false }, ticks: { color: "#5f7fb8", callback: (v) => fmtUsd(v) } },
+          x: { type: "linear", min: xMin, max: xMax, ticks: xTicks(span), grid: { color: "#1c1c20" } },
+          y: { type: histScale === "log" ? "logarithmic" : "linear", position: "left", ticks: { color: "#9aa3b3", callback: (v) => "$" + Number(v).toPrecision(4) }, grid: { color: "#1c1c20" } },
         },
       },
     });
+    rescaleY(charts.hist, pricePts, histScale === "log");
+    charts.hist.update("none");
+
+    // Volume pane, sharing the x window.
+    const vcv = document.getElementById("histVolChart");
+    if (vcv) {
+      if (charts.vol) charts.vol.destroy();
+      charts.vol = new root.Chart(vcv, {
+        type: "bar",
+        data: { datasets: [{ label: "Volume (USD)", data: vol.map((v, i) => ({ x: (b0 + i * bucket + bucket / 2) * 1000, y: v })), backgroundColor: "rgba(170, 178, 192, 0.55)", barPercentage: 0.85, categoryPercentage: 1, barThickness: undefined }] },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { title: (it) => awst(it[0].parsed.x / 1000) + " AWST", label: (c) => "Volume " + fmtUsd(c.parsed.y) } }, ...zoomOpts("x", ({ chart }) => {
+            histView = { min: chart.scales.x.min, max: chart.scales.x.max };
+            charts.hist.options.scales.x.min = chart.scales.x.min; charts.hist.options.scales.x.max = chart.scales.x.max;
+            rescaleY(charts.hist, pricePts, histScale === "log"); charts.hist.update("none"); drawBrush();
+          }) },
+          scales: {
+            x: { type: "linear", min: xMin, max: xMax, offset: false, ticks: { display: false }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: "#8b93a3", maxTicksLimit: 3, callback: (v) => fmtUsd(v) }, grid: { color: "#1c1c20" }, title: { display: true, text: "Volume", color: "#8b93a3", font: { size: 10 } } },
+          },
+        },
+      });
+      // bar width in pixels based on bucket
+      const setBars = () => {
+        const xs = charts.vol.scales.x;
+        const px = Math.abs(xs.getPixelForValue(bucket * 1000) - xs.getPixelForValue(0)) * 0.8;
+        charts.vol.data.datasets[0].barThickness = Math.max(2, Math.min(40, px));
+      };
+      setBars(); charts.vol.update("none");
+    }
+    brushState = { start: start * 1000, end: now * 1000, swaps: swaps.map((s) => ({ x: s.t * 1000, y: s.price })) };
+    drawBrush();
+
     const gen = hist.generatedAt ? new Date(hist.generatedAt) : null;
-    note.textContent = "Built from on-chain swap events in the five pools" + (swaps.length ? "" : " (no swaps in this window)") + ". Each point is a swap's execution price (fees included), converted to USD: USDC.inj at $1; LUNA at the CoinGecko hourly LUNA price for that time; ampLUNA at that LUNA price × the current Eris exchange rate; WBTC and PAXG at their CoinGecko hourly USD price. If a historical price is missing, the current price is used. Volume is the quote side of each swap in USD. History file updated " + (gen ? awst(gen.getTime() / 1000) + " AWST" : "—") + (hist.topUpAt ? ", topped up live in your browser" : "") + ".";
-    note.textContent = note.textContent.replace("in your browser", "in this browser");
+    note.textContent = "Built from on-chain swap events in the five pools" + (swaps.length ? "" : " (no swaps in this window)") + ". Each point is a swap's execution price (fees included), converted to USD: USDC.inj at $1; LUNA at the CoinGecko hourly LUNA price for that time; ampLUNA at that LUNA price × the current Eris exchange rate; WBTC and PAXG at their CoinGecko hourly USD price. If a historical price is missing, the current price is used. Volume is the quote side of each swap in USD, shown in the pane below the price. Times are AWST. History file updated " + (gen ? awst(gen.getTime() / 1000) + " AWST" : "—") + (hist.topUpAt ? ", topped up live in this browser" : "") + ".";
+  }
+
+  // ---------- Range brush ----------
+  let brushState = null;
+  function drawBrush() {
+    const cv = document.getElementById("histBrush");
+    if (!cv || !brushState) return;
+    const dpr = root.devicePixelRatio || 1;
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const { start, end, swaps } = brushState;
+    const X = (t) => ((t - start) / (end - start || 1)) * w;
+    if (swaps.length) {
+      const lo = Math.min(...swaps.map((s) => s.y)), hi = Math.max(...swaps.map((s) => s.y));
+      const Y = (v) => h - 6 - ((v - lo) / (hi - lo || 1)) * (h - 12);
+      ctx.strokeStyle = "rgba(220,224,232,0.7)"; ctx.lineWidth = 1; ctx.beginPath();
+      swaps.forEach((s, i) => { const x = X(s.x), y = Y(s.y); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.stroke();
+      ctx.fillStyle = "rgba(220,224,232,0.8)";
+      swaps.forEach((s) => { ctx.beginPath(); ctx.arc(X(s.x), Y(s.y), 1.6, 0, Math.PI * 2); ctx.fill(); });
+    }
+    const vmin = histView ? histView.min : start, vmax = histView ? histView.max : end;
+    const x1 = Math.max(0, X(vmin)), x2 = Math.min(w, X(vmax));
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    ctx.fillRect(0, 0, x1, h); ctx.fillRect(x2, 0, w - x2, h);
+    ctx.strokeStyle = "#c1121f"; ctx.lineWidth = 1.5;
+    ctx.strokeRect(x1 + 0.75, 0.75, Math.max(2, x2 - x1 - 1.5), h - 1.5);
+    ctx.fillStyle = "#c1121f";
+    ctx.fillRect(x1 - 2, h / 2 - 8, 4, 16); ctx.fillRect(x2 - 2, h / 2 - 8, 4, 16);
+  }
+  function applyView(min, max) {
+    if (!brushState) return;
+    const span = brushState.end - brushState.start;
+    const minRange = span / 200;
+    if (max - min < minRange) { const c = (min + max) / 2; min = c - minRange / 2; max = c + minRange / 2; }
+    if (min < brushState.start) { max += brushState.start - min; min = brushState.start; }
+    if (max > brushState.end) { min -= max - brushState.end; max = brushState.end; }
+    min = Math.max(min, brushState.start);
+    histView = (min <= brushState.start + 1 && max >= brushState.end - 1) ? null : { min, max };
+    if (charts.hist) {
+      charts.hist.options.scales.x.min = min; charts.hist.options.scales.x.max = max;
+      const pts = charts.hist.data.datasets.filter((d) => d.type !== "bar").flatMap((d) => d.data);
+      rescaleY(charts.hist, pts, histScale === "log");
+      charts.hist.update("none");
+    }
+    if (charts.vol) { charts.vol.options.scales.x.min = min; charts.vol.options.scales.x.max = max; charts.vol.update("none"); }
+    drawBrush();
+  }
+  function bindBrush() {
+    const cv = document.getElementById("histBrush");
+    if (!cv) return;
+    let drag = null;
+    const tAt = (ev) => { const r = cv.getBoundingClientRect(); return brushState.start + ((ev.clientX - r.left) / r.width) * (brushState.end - brushState.start); };
+    cv.addEventListener("pointerdown", (ev) => {
+      if (!brushState) return;
+      cv.setPointerCapture(ev.pointerId);
+      const t = tAt(ev);
+      const vmin = histView ? histView.min : brushState.start, vmax = histView ? histView.max : brushState.end;
+      const r = cv.getBoundingClientRect();
+      const tol = ((brushState.end - brushState.start) / r.width) * 10;
+      if (Math.abs(t - vmin) < tol) drag = { mode: "l", vmin, vmax };
+      else if (Math.abs(t - vmax) < tol) drag = { mode: "r", vmin, vmax };
+      else if (t > vmin && t < vmax && histView) drag = { mode: "move", t0: t, vmin, vmax };
+      else drag = { mode: "new", t0: t };
+      ev.preventDefault();
+    });
+    cv.addEventListener("pointermove", (ev) => {
+      if (!drag || !brushState) return;
+      const t = tAt(ev);
+      if (drag.mode === "l") applyView(Math.min(t, drag.vmax), drag.vmax);
+      else if (drag.mode === "r") applyView(drag.vmin, Math.max(t, drag.vmin));
+      else if (drag.mode === "move") { const d = t - drag.t0; applyView(drag.vmin + d, drag.vmax + d); }
+      else applyView(Math.min(drag.t0, t), Math.max(drag.t0, t));
+    });
+    const end = () => { drag = null; };
+    cv.addEventListener("pointerup", end);
+    cv.addEventListener("pointercancel", end);
+    root.addEventListener("resize", drawBrush);
   }
 
   // ---------- Activity feed ----------
@@ -438,7 +692,7 @@
       ] },
       options: {
         responsive: true, maintainAspectRatio: false, animation: reduced ? false : { duration: 500 },
-        plugins: { legend: { display: false }, tooltip: { callbacks: { title: (it) => awst(it[0].parsed.x / 1000) + " AWST", label: (c) => c.raw.burn ? "Burn " + fmtNum(c.raw.burn.amount, 2) + " · supply " + fmtNum(c.parsed.y, 2) : "Supply " + fmtNum(c.parsed.y, 2) } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { title: (it) => awst(it[0].parsed.x / 1000) + " AWST", label: (c) => c.raw.burn ? "Burn " + fmtNum(c.raw.burn.amount, 2) + " · supply " + fmtNum(c.parsed.y, 2) : "Supply " + fmtNum(c.parsed.y, 2) } }, ...zoomOpts("x") },
         scales: {
           x: { type: "linear", ticks: { color: "#8b97ad", maxTicksLimit: 6, callback: (v) => awst(v / 1000).slice(0, 5) }, grid: { color: "#1b2436" } },
           y: { ticks: { color: "#8b97ad", callback: (v) => fmtNum(v, 0) }, grid: { color: "#1b2436" } },
@@ -486,9 +740,12 @@
 
   function bindControls() {
     document.addEventListener("click", (ev) => {
-      const b = ev.target.closest && ev.target.closest("#histRange button, #histStyle button");
+      if (ev.target.closest && ev.target.closest("#histReset")) { histView = null; renderHistory(); return; }
+      const b = ev.target.closest && ev.target.closest("#histRange button, #histStyle button, #histScale button");
       if (!b) return;
-      if (b.parentElement.id === "histRange") { histRange = b.dataset.range; }
+      const pid = b.parentElement.id;
+      if (pid === "histRange") { histRange = b.dataset.range; histView = null; }
+      else if (pid === "histScale") { histScale = b.dataset.scale; }
       else { histStyle = b.dataset.style; }
       b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
       renderHistory();
@@ -499,6 +756,7 @@
     bindControls();
     bindTips();
     bindHeat();
+    bindBrush();
     // Hook into the existing UI render without changing its internals.
     if (root.DS_UI && root.DS_UI.render) {
       const orig = root.DS_UI.render;

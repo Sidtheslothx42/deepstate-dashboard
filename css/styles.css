@@ -247,3 +247,98 @@ td.mono, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fo
   #histChartWrap { height: 280px; }
   #curvesWrap { height: 320px; }
 }
+
+/* Octopus centre */
+.oct-tent { transform-box: view-box; transform-origin: 320px 215px; animation: octSway 7s ease-in-out infinite alternate; }
+.oct-tent.deco { animation-duration: 5.5s; }
+@keyframes octSway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+.oct-tent-fill { cursor: pointer; transition: fill-opacity 0.2s; }
+.oct-tent-fill:hover { fill-opacity: 1; filter: drop-shadow(0 0 6px rgba(255,255,255,0.35)); }
+.oct-eyes { transform-box: fill-box; transform-origin: center; animation: octBlink 6.5s infinite; }
+@keyframes octBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+.oct-head { animation: octBob 6s ease-in-out infinite alternate; transform-box: view-box; }
+@keyframes octBob { from { transform: translateY(-1.5px); } to { transform: translateY(1.5px); } }
+@media (prefers-reduced-motion: reduce) { .oct-tent, .oct-eyes, .oct-head { animation: none; } }
+
+/* ---------- DeepState brand: black void, monochrome, stencil, blood red ---------- */
+:root {
+  --bg: #050505;
+  --bg2: #0a0a0c;
+  --card: #0e0e10;
+  --card2: #151518;
+  --line: #2a2a2e;
+  --text: #eceef1;
+  --muted: #a3a8b3;
+  --crimson: #c1121f;
+  --crimson-deep: #6e0a12;
+}
+body {
+  background: #050505;
+  background-image: radial-gradient(900px 420px at 50% -120px, rgba(193, 18, 31, 0.10), transparent 70%);
+}
+/* xerox grain + scanlines, very light, never intercepts clicks */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 49; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px);
+}
+.topbar { background: rgba(5, 5, 5, 0.88); border-bottom: 1px solid #2a2a2e; box-shadow: 0 1px 0 rgba(193, 18, 31, 0.35); }
+.panel, .kpi { background: linear-gradient(180deg, #0f0f11, #0a0a0c); border-color: #26262a; }
+.pcard, .slip, .best-line, .help-card, .hist-stats > div { background: #141417; }
+.stack, .meter, .supply-bar { background: #0a0a0c; }
+.supply-bar .gone { background: repeating-linear-gradient(45deg, #2c2c30, #2c2c30 4px, #1a1a1d 4px, #1a1a1d 8px); }
+.ring-track { stroke: #232327; }
+.heat-cell.diag { background: repeating-linear-gradient(135deg, #1a1a1d 0 6px, #0e0e10 6px 12px); }
+.feed-ico { background: #1c1c20; }
+.tip { background: #0a0a0c; }
+.stack .q { background: #8d939e; }
+.best-line.sub { border-left-color: #8d939e; }
+.ext { color: #d6d9df; text-decoration: underline; text-decoration-color: rgba(193, 18, 31, 0.7); text-underline-offset: 2px; }
+.ext:hover { color: #fff; }
+
+/* stencil headings only; numbers stay in the readable sans */
+h1, h2, .brand-title, .signal h2, .eyebrow, .net-center {
+  font-family: "Black Ops One", "Stardos Stencil", Impact, "Arial Black", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+h2 { font-size: 17px; color: #f1f2f4; }
+h2::after { content: ""; display: inline-block; width: 22px; height: 2px; margin-left: 10px; vertical-align: middle; background: var(--crimson); opacity: 0.85; }
+.brand-title { font-size: 28px; letter-spacing: 0.1em; color: #f4f5f7; text-shadow: 0 0 1px rgba(255,255,255,0.25); }
+.brand-title .muted { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; font-size: 13px; }
+.eyebrow { letter-spacing: 0.16em; }
+.signal h2 { font-size: 24px; }
+.kpi .value, .pcard .p, .stat .v, .supply .big, .hist-stats b, table { font-variant-numeric: tabular-nums; }
+
+/* header logo: the brand octopus */
+svg.mark, img.mark {
+  width: 56px; height: 50px; border-radius: 0; background: none; box-shadow: none;
+  filter: drop-shadow(0 0 10px rgba(193, 18, 31, 0.35));
+  flex: none;
+}
+.brand-eyes { filter: drop-shadow(0 0 3px rgba(224, 36, 47, 0.9)); animation: eyePulse 3.2s ease-in-out infinite; }
+@keyframes eyePulse { 0%, 100% { filter: drop-shadow(0 0 2px rgba(224, 36, 47, 0.7)); } 50% { filter: drop-shadow(0 0 7px rgba(224, 36, 47, 1)); } }
+.oct-idle { transform-box: fill-box; transform-origin: center; animation: octBob 6s ease-in-out infinite alternate; }
+.seg button.active { background: #1d1d21; color: #fff; box-shadow: inset 0 -2px 0 var(--crimson); }
+.btn:hover { border-color: var(--crimson); }
+
+/* history: price pane, volume pane, brush */
+.vol-wrap { height: 92px; margin-top: 4px; }
+.brush-wrap { position: relative; height: 46px; margin-top: 6px; border: 1px solid var(--line); border-radius: 6px; background: #0a0a0c; }
+.brush-wrap canvas { width: 100%; height: 100%; display: block; cursor: ew-resize; touch-action: none; }
+#histChart, #histVolChart, #curvesChart, #supplyChart { touch-action: none; }
+.zoom-hint { margin: 6px 0 0; }
+.method { margin-top: 6px; }
+.method summary { cursor: pointer; font-size: 12.5px; color: var(--muted); width: fit-content; }
+.method summary:hover { color: var(--text); }
+.method p { margin: 6px 0 0; line-height: 1.45; }
+.net-center { font-size: 13px; letter-spacing: 0.12em; }
+@media (max-width: 760px) {
+  #histChartWrap { height: 380px; }
+  .brand-title { font-size: 22px; }
+  svg.mark, img.mark { width: 46px; height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) { .brand-eyes, .oct-idle { animation: none; } }
