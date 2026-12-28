@@ -69,8 +69,9 @@
     const changed = lastScore != null && Math.round(lastScore) !== Math.round(score);
     const from = lastScore == null ? 0 : lastScore;
     el.innerHTML = '<svg viewBox="0 0 ' + size + " " + size + '" width="' + size + '" height="' + size + '" role="img" aria-label="Token health ' + Math.round(score) + ' of 100">' +
+      '<defs><linearGradient id="ringSilver" gradientUnits="userSpaceOnUse" x1="' + cx + '" y1="0" x2="' + cx + '" y2="' + size + '"><stop offset="0" stop-color="#f5f5f5"/><stop offset="0.55" stop-color="#c4c4c4"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient></defs>' +
       '<circle class="ring-track" cx="' + cx + '" cy="' + cy + '" r="' + R + '" stroke-width="' + sw + '"/>' +
-      '<circle class="ring-main' + (changed && !reduced ? " pulse" : "") + '" cx="' + cx + '" cy="' + cy + '" r="' + R + '" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(2) + " " + circ.toFixed(2) + '" stroke-dashoffset="' + (circ * (1 - from / 100)).toFixed(2) + '" transform="rotate(-90 ' + cx + " " + cy + ')"/>' +
+      '<circle class="ring-main' + (changed && !reduced ? " pulse" : "") + '" cx="' + cx + '" cy="' + cy + '" r="' + R + '" stroke="url(#ringSilver)" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(2) + " " + circ.toFixed(2) + '" stroke-dashoffset="' + (circ * (1 - from / 100)).toFixed(2) + '" transform="rotate(-90 ' + cx + " " + cy + ')"/>' +
       segs +
       '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" class="ring-score" fill="' + col + '">' + Math.round(from) + "</text>" +
       '<text x="' + cx + '" y="' + (cy + 26) + '" text-anchor="middle" class="ring-label">' + label + "</text></svg>" +
@@ -324,7 +325,7 @@
     if (!hist && cached && cached.records) { hist = { ...cached, source: "cache" }; renderHistoryAll(); }
     if (!topUpOnly || !hist || !hist.coverage) {
       try {
-        const res = await fetch("data/history.json?v=7", { cache: "no-cache" });
+        const res = await fetch("data/history.json?v=8", { cache: "no-cache" });
         if (res.ok) {
           const d = await res.json();
           const merged = E().dedupe([...(hist ? hist.records : []), ...(d.records || [])]);

@@ -409,3 +409,6 @@ main > section, main .panel, main .kpi, #loopPanel { scroll-margin-top: calc(var
   main > section, main .panel, main .kpi, #loopPanel { scroll-margin-top: calc(var(--sticky-h, 210px) + 12px); }
 }
 
+
+/* Outer health ring: white-to-silver, independent of the score colour */
+.ring-main { filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.22)); }
