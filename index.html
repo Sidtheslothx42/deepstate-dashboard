@@ -23,6 +23,7 @@
   <script src="js/events.js" defer></script>
   <script src="js/ui.js" defer></script>
   <script src="js/visuals.js" defer></script>
+  <script src="js/routes.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -109,6 +110,30 @@
         <div class="brush-wrap" id="histBrushWrap"><canvas id="histBrush" aria-label="Range selector"></canvas></div>
         <p class="muted small zoom-hint">Scroll or pinch to zoom · drag to pan · drag the strip below to pick a range</p>
         <details class="method"><summary>ⓘ How this is calculated</summary><p class="muted small" id="histNote">Loading on-chain swap history…</p></details>
+      </div>
+    </section>
+
+    <section class="grid-2 routes-grid">
+      <div class="panel" id="routePanel">
+        <div class="panel-head"><h2>Swap route finder</h2><span class="muted">Routes among DEEPSTATE, USDC.inj, LUNA, ampLUNA, WBTC and PAXG · priced with pool math checked against on-chain simulation</span></div>
+        <div class="route-form">
+          <label>You have<select id="routeFrom"></select></label>
+          <button type="button" class="btn swap-btn" id="routeSwap" aria-label="Swap direction" title="Swap direction">⇄</button>
+          <label>You want<select id="routeTo"></select></label>
+          <label>Amount<span class="amount-row"><input id="routeAmount" type="number" min="0" step="any" value="100" inputmode="decimal" /><span class="unit-label" id="routeUnitLabel">USD</span></span></label>
+          <div class="seg" id="routeUnit"><button type="button" data-unit="usd" class="active">USD</button><button type="button" data-unit="token">Token</button></div>
+        </div>
+        <div class="quick-pairs"><span class="muted small">Common:</span><button type="button" class="btn small-btn" data-pair="LUNA-USDC">LUNA → USDC.inj</button><button type="button" class="btn small-btn" data-pair="USDC-PAXG">USDC.inj → PAXG</button><button type="button" class="btn small-btn" data-pair="LUNA-ampLUNA">LUNA → ampLUNA</button><button type="button" class="btn small-btn" data-pair="WBTC-USDC">WBTC → USDC.inj</button></div>
+        <p class="muted small" id="routeStatus">Loading pool data…</p>
+        <div id="routeResults" class="route-results"></div>
+        <p class="muted small route-foot">Ranked by output after estimated gas. Price impact compares the route's execution price with its price for a tiny trade. "Open on Astroport" prefills the two assets; Astroport picks its own route, which may differ. Estimates only, not financial advice.</p>
+      </div>
+      <div class="panel" id="loopPanel">
+        <div class="panel-head"><h2>Profit loops</h2><span class="muted">Cycles that start and end in the same asset · best size · net after fees and gas</span></div>
+        <p class="muted small" id="loopSummary">Scanning loops…</p>
+        <div id="loopResults" class="loop-results"></div>
+        <p class="muted small" id="lsdNote"></p>
+        <div class="legend"><span><i style="background:#2fd18b"></i>Net profit after fees and gas</span><span><i style="background:#f2b63d"></i>Profit before gas only</span><span><i style="background:#6b7689"></i>Loss</span></div>
       </div>
     </section>
 

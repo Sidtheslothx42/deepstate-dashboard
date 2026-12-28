@@ -342,3 +342,48 @@ svg.mark, img.mark {
   svg.mark, img.mark { width: 46px; height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) { .brand-eyes, .oct-idle { animation: none; } }
+
+/* ---------- Sticky header: keep panel tops visible when scrolled into view ---------- */
+main > section, main .panel, main .kpi { scroll-margin-top: 104px; }
+@media (max-width: 760px) { main > section, main .panel, main .kpi { scroll-margin-top: 176px; } }
+
+/* ---------- Swap route finder and profit loops ---------- */
+.routes-grid { grid-template-columns: 1.35fr 1fr; }
+.route-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.route-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.route-form select, .route-form input { background: #141417; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 14px; min-width: 120px; }
+.route-form input { width: 120px; font-variant-numeric: tabular-nums; }
+.amount-row { display: flex; align-items: center; gap: 6px; }
+.unit-label { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.swap-btn { padding: 7px 10px; font-size: 16px; }
+.quick-pairs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.route-results, .loop-results { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.route-row { display: grid; grid-template-columns: 52px minmax(220px, 2fr) repeat(4, minmax(90px, 1fr)); gap: 10px; align-items: center; background: #121214; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.route-row.best { border-color: rgba(47, 209, 139, 0.7); background: rgba(47, 209, 139, 0.07); box-shadow: inset 3px 0 0 #2fd18b; }
+.route-rank { font-size: 13px; color: var(--muted); }
+.best-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #06140d; background: #2fd18b; border-radius: 999px; padding: 2px 8px; }
+.route-num { display: flex; flex-direction: column; gap: 1px; font-size: 11.5px; text-align: right; font-variant-numeric: tabular-nums; }
+.route-num b { font-size: 14px; font-weight: 600; }
+.route-links { grid-column: 2 / -1; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.path-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.asset-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; background: #1c1c20; border: 1px solid #303036; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.asset-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.pool-chip { font-size: 11px; color: #c9cdd5; border: 1px dashed #4a4a52; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+.pool-chip.ds { border-color: rgba(193, 18, 31, 0.75); color: #f0f1f3; }
+.pool-chip.eris { border-style: solid; border-color: #6b7689; }
+.pool-chip.delayed { border-color: #f2b63d; color: #f2b63d; }
+.path-arrow { color: var(--muted); font-size: 12px; }
+.flag-delay { color: #f2b63d; font-weight: 600; }
+.route-foot { margin-top: 10px; line-height: 1.45; }
+.loop-row { display: grid; grid-template-columns: minmax(200px, 2fr) repeat(3, minmax(84px, 1fr)); gap: 10px; align-items: center; background: #121214; border: 1px solid var(--line); border-left: 3px solid #6b7689; border-radius: 10px; padding: 10px 12px; }
+.loop-row.loop-green { border-left-color: #2fd18b; background: rgba(47, 209, 139, 0.07); }
+.loop-row.loop-amber { border-left-color: #f2b63d; }
+.loop-row.loop-green .route-num b { color: #2fd18b; }
+@media (max-width: 1100px) { .routes-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .route-row { grid-template-columns: 1fr 1fr; }
+  .route-rank, .route-path, .route-links { grid-column: 1 / -1; }
+  .route-num { text-align: left; }
+  .loop-row { grid-template-columns: 1fr 1fr; }
+  .loop-path { grid-column: 1 / -1; }
+}
