@@ -446,12 +446,16 @@
     if (!b) return;
     const text = b.dataset.copy;
     const done = () => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => {});
-    else {
+    const fail = () => { b.textContent = "Copy unavailable"; setTimeout(() => (b.textContent = "Copy"), 1600); };
+    const fallback = () => {
       const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); done(); } catch (err) {}
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
       document.body.removeChild(ta);
-    }
+      if (ok) done(); else fail();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
   });
 
   function render(model, error) {

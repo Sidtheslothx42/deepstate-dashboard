@@ -602,3 +602,20 @@ canvas#ilChart { width: 100% !important; height: 100% !important; display: block
 @media (max-width: 1000px) { .headline-strip { grid-template-columns: repeat(3, 1fr); } .tab-summary { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 760px) { .tabbar-inner { padding: 6px 14px; } }
 @media (max-width: 520px) { .headline-strip, .tab-summary { grid-template-columns: repeat(2, 1fr); } .sum-card b { font-size: 18px; } }
+
+/* ---------- Iteration 13: embed mode ---------- */
+html.embed .topbar { display: none; }
+html.embed .sticky-top { position: sticky; top: 0; }
+html.embed main { padding-top: 12px; }
+html.embed .tabbar { display: flex; align-items: center; gap: 6px; padding: 0 10px; }
+html.embed .tabbar-inner { flex: 1; min-width: 0; align-items: center; padding: 5px 4px; overflow-x: auto; overflow-y: hidden; }
+html.embed .embed-brand, html.embed .embed-open { position: relative; z-index: 2; background: #050505; }
+html.embed .embed-brand { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-right: 6px; color: #f2f2f2; font-family: "Black Ops One", system-ui, sans-serif; font-size: 15px; letter-spacing: 0.04em; }
+html.embed .embed-brand img { display: block; width: 22px; height: 20px; }
+html.embed .embed-open { flex: none; margin-left: auto; color: #c9cdd5; text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 6px 8px; border: 1px solid #3a3a40; border-radius: 8px; }
+html.embed .embed-open:hover { color: #fff; border-color: rgba(193, 18, 31, 0.8); }
+@media (max-width: 520px) {
+  html.embed .embed-brand span { display: none; }
+  html.embed .embed-open { font-size: 11px; padding: 5px 6px; }
+  html.embed main { padding-top: 10px; }
+}

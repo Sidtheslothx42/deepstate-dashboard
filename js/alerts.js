@@ -94,8 +94,11 @@
     if (!el) return;
     if (!settings.on) { el.textContent = "Alerts are off."; return; }
     const n = (opps || collect()).filter((o) => o.net > settings.minUsd).length;
-    const perm = "Notification" in root ? Notification.permission : "unsupported";
-    el.textContent = "Watching · " + n + " above " + fmtUsd(settings.minUsd) + " · " + (perm === "granted" ? "browser notifications on" : "in-page toasts (browser notifications " + (perm === "denied" ? "blocked" : "not allowed") + ")");
+    let perm = "unsupported";
+    try { perm = "Notification" in root ? Notification.permission : "unsupported"; } catch (e) { perm = "unsupported"; }
+    const framed = !!(root.DS_EMBED && root.DS_EMBED.on);
+    const note = perm === "granted" && !framed ? "browser notifications on" : (framed ? "in-page toasts (browser notifications may be unavailable inside a frame)" : "in-page toasts (browser notifications " + (perm === "denied" ? "blocked" : "not allowed") + ")");
+    el.textContent = "Watching · " + n + " above " + fmtUsd(settings.minUsd) + " · " + note;
   }
 
   function render() {
