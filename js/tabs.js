@@ -18,7 +18,7 @@
     routesSection: "trade", routePanel: "trade", loopPanel: "trade", plannerPanel: "trade", pairsPanel: "trade", feedPanel: "trade",
     poolsSection: "liquidity", curvesPanel: "liquidity", liquidityPanel: "liquidity", rewardsPanel: "liquidity", lpPanel: "liquidity",
     historySection: "token", historyPanel: "token", relPanel: "token", trendPanel: "token", holdersPanel: "token", supplyTimelinePanel: "token",
-    validatorPanel: "validator", valTrendPanel: "validator",
+    validatorPanel: "validator", valTrendPanel: "validator", delegatorsPanel: "validator",
     helpPanel: "verify", verifyPanel: "verify",
   };
   let active = "overview";
@@ -206,7 +206,12 @@
     }
     move(holders, "token"); move(trend, "token");
     // Validator
+    move($("delegatorsPanel"), "validator");
     panes.validator.insertBefore(summaryRow("validator"), panes.validator.firstChild);
+    const delSummary = document.createElement("section");
+    delSummary.id = "delegatorSummary";
+    delSummary.setAttribute("aria-label", "Delegator summary");
+    panes.validator.insertBefore(delSummary, panes.validator.children[1] || null);
     move(valTrend, "validator");
     // Verify & Help
     move(summaryRow("verify"), "verify");
@@ -249,7 +254,7 @@
       "Slippage by trade size": "↘", "Pair candlesticks": "◫", "Live activity": "≡", "DEEPSTATE price by pool": "$", "Pool depth": "▤",
       "Liquidity depth curves": "∿", "Liquidity needed to close the spread": "＋", "Pool rewards and real APR": "★", "LP earnings calculator": "≈",
       "Price history": "⌁", "Relative price": "⇆", Supply: "◔", "Supply and burns": "◔", "Holder distribution": "☷", "Health and spread trend": "∿",
-      "DeepState validator": "⛨", "Validator trends": "☼", "How you can help": "?", "Verify it yourself": "✓", "Method notes": "ⓘ", "Pool network": "⬡",
+      "DeepState validator": "⛨", "Validator trends": "☼", "Delegated wallets": "☷", "How you can help": "?", "Verify it yourself": "✓", "Method notes": "ⓘ", "Pool network": "⬡",
     };
     document.querySelectorAll(".panel-head h2").forEach((h) => {
       const t = h.textContent.trim();

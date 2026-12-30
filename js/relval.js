@@ -127,6 +127,18 @@
     const st = state.val;
     const M = VAL[st.metric];
     const all = ((metrics && metrics.points) || []).filter((p) => p.val && p.val[st.metric] != null).map((p) => ({ t: p.t, y: p.val[st.metric], src: p.src === "backfill" ? "backfill" : "live" }));
+    if (st.metric === "delegators" && root.DS_DELEGATORS) {
+      // Fill gaps and extend the series with the delegator snapshot history.
+      let dh = [];
+      try {
+        const ds = root.DS_DELEGATORS;
+        dh = ds.getHistory ? ds.getHistory() : [];
+      } catch (e) {}
+      for (const point of dh) {
+        if (!all.some((p) => Math.abs(p.t - point[0]) < 15 * 60)) all.push({ t: point[0], y: point[1], src: "delegators" });
+      }
+      all.sort((a, b) => a.t - b.t);
+    }
     const note = document.getElementById("valTrendNote");
     const ptsAll = (metrics && metrics.points) || [];
     const back = ptsAll.filter((p) => p.src === "backfill" && p.val);
@@ -154,7 +166,7 @@
         responsive: true, maintainAspectRatio: false, animation: false,
         plugins: {
           legend: { display: false },
-          tooltip: { callbacks: { title: (it) => utc(it[0].parsed.x / 1000, true), label: (c) => M.label + ": " + M.fmt(c.parsed.y) + (c.raw && c.raw.src === "backfill" ? " · backfilled" : " · live snapshot") } },
+          tooltip: { callbacks: { title: (it) => utc(it[0].parsed.x / 1000, true), label: (c) => M.label + ": " + M.fmt(c.parsed.y) + (c.raw && c.raw.src === "backfill" ? " · backfilled" : c.raw && c.raw.src === "delegators" ? " · delegator snapshot" : " · live snapshot") } },
           ...zoom((({ chart }) => { st.view = { min: chart.scales.x.min, max: chart.scales.x.max }; })),
         },
         scales: {
@@ -188,5 +200,6 @@
     setInterval(() => { if (!document.hidden) load(); }, 30 * 60000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  document.addEventListener("ds-delegators", () => { if (state.val.metric === "delegators") renderVal(); });
   root.DS_RELVAL = { load, relSeries };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -325,7 +325,7 @@
     if (!hist && cached && cached.records) { hist = { ...cached, source: "cache" }; renderHistoryAll(); }
     if (!topUpOnly || !hist || !hist.coverage) {
       try {
-        const res = await fetch("data/history.json?v=9316b2938f", { cache: "no-cache" });
+        const res = await fetch("data/history.json?v=242ae26cde", { cache: "no-cache" });
         if (res.ok) {
           const d = await res.json();
           const merged = E().dedupe([...(hist ? hist.records : []), ...(d.records || [])]);

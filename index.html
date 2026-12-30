@@ -6,37 +6,39 @@
   <meta name="color-scheme" content="dark" />
   <title>DEEPSTATE Monitor · Terra phoenix-1</title>
   <meta name="description" content="Live monitor for the DEEPSTATE token on Terra 2.0: Astroport pool prices, depth, spreads, slippage and DeepState validator stats." />
-  <script src="js/embed.js?v=9316b2938f"></script>
-  <link rel="stylesheet" href="css/styles.css?v=9316b2938f" />
+  <script src="js/embed.js?v=242ae26cde"></script>
+  <link rel="stylesheet" href="css/styles.css?v=242ae26cde" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.2.0/dist/chartjs-plugin-zoom.min.js" defer></script>
-  <link rel="icon" href="assets/favicon.svg?v=9316b2938f" type="image/svg+xml" />
+  <link rel="icon" href="assets/favicon.svg?v=242ae26cde" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap" rel="stylesheet" />
-  <script src="config.js?v=9316b2938f" defer></script>
-  <script src="js/lcd.js?v=9316b2938f" defer></script>
-  <script src="js/math.js?v=9316b2938f" defer></script>
-  <script src="js/data.js?v=9316b2938f" defer></script>
-  <script src="js/snapshot.js?v=9316b2938f" defer></script>
-  <script src="js/octopus.js?v=9316b2938f" defer></script>
-  <script src="js/events.js?v=9316b2938f" defer></script>
-  <script src="js/tabs.js?v=9316b2938f" defer></script>
-  <script src="js/ui.js?v=9316b2938f" defer></script>
-  <script src="js/visuals.js?v=9316b2938f" defer></script>
-  <script src="js/routes.js?v=9316b2938f" defer></script>
-  <script src="js/app.js?v=9316b2938f" defer></script>
-    <script src="js/sizing.js?v=9316b2938f" defer></script>
-  <script src="js/alerts.js?v=9316b2938f" defer></script>
-  <script src="js/lpcalc.js?v=9316b2938f" defer></script>
-  <script src="js/trends.js?v=9316b2938f" defer></script>
-  <script src="js/share.js?v=9316b2938f" defer></script>
-  <script src="js/planner.js?v=9316b2938f" defer></script>
-  <script src="js/rewards.js?v=9316b2938f" defer></script>
-  <script src="js/holders.js?v=9316b2938f" defer></script>
-  <script src="js/relval.js?v=9316b2938f" defer></script>
-  <script src="js/candles.js?v=9316b2938f" defer></script>
+  <script src="config.js?v=242ae26cde" defer></script>
+  <script src="js/lcd.js?v=242ae26cde" defer></script>
+  <script src="js/math.js?v=242ae26cde" defer></script>
+  <script src="js/data.js?v=242ae26cde" defer></script>
+  <script src="js/snapshot.js?v=242ae26cde" defer></script>
+  <script src="js/octopus.js?v=242ae26cde" defer></script>
+  <script src="js/events.js?v=242ae26cde" defer></script>
+  <script src="js/tabs.js?v=242ae26cde" defer></script>
+  <script src="js/ui.js?v=242ae26cde" defer></script>
+  <script src="js/visuals.js?v=242ae26cde" defer></script>
+  <script src="js/routes.js?v=242ae26cde" defer></script>
+  <script src="js/app.js?v=242ae26cde" defer></script>
+    <script src="js/sizing.js?v=242ae26cde" defer></script>
+  <script src="js/alerts.js?v=242ae26cde" defer></script>
+  <script src="js/lpcalc.js?v=242ae26cde" defer></script>
+  <script src="js/trends.js?v=242ae26cde" defer></script>
+  <script src="js/share.js?v=242ae26cde" defer></script>
+  <script src="js/planner.js?v=242ae26cde" defer></script>
+  <script src="js/rewards.js?v=242ae26cde" defer></script>
+  <script src="js/holders.js?v=242ae26cde" defer></script>
+  <script src="js/relval.js?v=242ae26cde" defer></script>
+  <script src="js/candles.js?v=242ae26cde" defer></script>
+  <script src="js/delegator-data.js?v=242ae26cde" defer></script>
+  <script src="js/delegators.js?v=242ae26cde" defer></script>
 </head>
 <body>
   <div class="sticky-top">
@@ -313,6 +315,14 @@
         <div class="panel-head"><h2>Supply</h2><span class="muted">CW20 total supply</span></div>
         <div id="supplyBody" class="supply"></div>
       </div>
+    </section>
+
+    <section class="panel" id="delegatorsPanel">
+      <div class="panel-head">
+        <h2>Delegated wallets</h2>
+        <span class="muted" id="delStatus">Loading…</span>
+      </div>
+      <div id="delBody"><p class="muted">Loading delegators…</p></div>
     </section>
 
     <section class="panel" id="valTrendPanel">
